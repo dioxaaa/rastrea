@@ -1,43 +1,144 @@
 import 'dotenv/config';
-import express from 'express';
+import express, { type Request, type Response } from 'express';
+import http from 'node:http';
 import path from 'node:path';
 import fs from 'node:fs';
+import { spawn, type ChildProcess } from 'node:child_process';
 import { createServer as createViteServer } from 'vite';
-import { getDb } from './server/db.ts';
-import { createApiRouter } from './server/routes.ts';
-import { RepositoryService } from './server/services/repositoryService.ts';
-import { IndexingService } from './server/services/indexingService.ts';
-import { SIERetrievalService } from './server/services/sieRetrievalService.ts';
-import { AuthorizationGraphService } from './server/services/authorizationGraphService.ts';
 
-async function bootstrapDemoFixtures() {
-  getDb();
-  const repos = RepositoryService.ensureDemoFixturesRegistered();
-  for (const repo of repos) {
-    if (repo.indexingStatus === 'pending') {
-      try {
-        await IndexingService.indexRepository(repo.id);
-        await SIERetrievalService.indexRepositorySymbols(repo.id);
-        AuthorizationGraphService.buildGraph(repo.id);
-      } catch (err) {
-        console.error(`Failed initial fixture indexing for ${repo.id}:`, err);
-      }
+const PY_PORT = Number(process.env.PYTHON_BACKEND_PORT || 8765);
+const PY_HOST = '127.0.0.1';
+
+let pyProc: ChildProcess | null = null;
+
+function startPythonBackend(): ChildProcess {
+  const child = spawn(
+    'python3',
+    ['-m', 'python_backend.server', '--api-only', '--host', PY_HOST, '--port', String(PY_PORT)],
+    {
+      cwd: process.cwd(),
+      env: process.env,
+      stdio: ['ignore', 'pipe', 'pipe'],
     }
+  );
+  child.stdout?.on('data', (chunk) => process.stdout.write(`[python] ${chunk}`));
+  child.stderr?.on('data', (chunk) => process.stderr.write(`[python] ${chunk}`));
+  return child;
+}
+
+async function waitForPythonReady(timeoutMs = 15000): Promise<void> {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const ok = await new Promise<boolean>((resolve) => {
+        const req = http.get(
+          { host: PY_HOST, port: PY_PORT, path: '/api/health', timeout: 1000 },
+          (res) => {
+            res.resume();
+            resolve(res.statusCode === 200);
+          }
+        );
+        req.on('error', () => resolve(false));
+        req.on('timeout', () => {
+          req.destroy();
+          resolve(false);
+        });
+      });
+      if (ok) return;
+    } catch {
+      // retry
+    }
+    await new Promise((r) => setTimeout(r, 200));
   }
+  throw new Error(`Python backend did not become ready on ${PY_HOST}:${PY_PORT} within ${timeoutMs}ms`);
+}
+
+function proxyToPython(req: Request, res: Response): void {
+  const bodyBuf =
+    req.method !== 'GET' && req.method !== 'HEAD' && req.body && Object.keys(req.body).length > 0
+      ? Buffer.from(JSON.stringify(req.body), 'utf8')
+      : null;
+
+  const headers: Record<string, string | number> = {
+    'x-forwarded-for': req.ip || '127.0.0.1',
+  };
+  if (req.headers['accept']) headers['accept'] = String(req.headers['accept']);
+  if (bodyBuf) {
+    headers['content-type'] = 'application/json';
+    headers['content-length'] = bodyBuf.length;
+  }
+
+  const proxyReq = http.request(
+    {
+      host: PY_HOST,
+      port: PY_PORT,
+      path: req.originalUrl,
+      method: req.method,
+      headers,
+    },
+    (proxyRes) => {
+      res.status(proxyRes.statusCode || 502);
+      for (const [k, v] of Object.entries(proxyRes.headers)) {
+        if (v !== undefined && k.toLowerCase() !== 'transfer-encoding') {
+          res.setHeader(k, v);
+        }
+      }
+      if ((proxyRes.headers['content-type'] || '').includes('text/event-stream')) {
+        res.flushHeaders();
+      }
+      proxyRes.pipe(res);
+    }
+  );
+
+  proxyReq.on('error', (err) => {
+    if (!res.headersSent) {
+      res.status(502).json({
+        error: `Python backend unreachable: ${err.message}`,
+        offlineHint: 'Browser offline cache remains available.',
+      });
+    }
+  });
+
+  req.on('close', () => {
+    proxyReq.destroy();
+  });
+
+  if (bodyBuf) {
+    proxyReq.write(bodyBuf);
+  }
+  proxyReq.end();
 }
 
 async function startServer() {
+  pyProc = startPythonBackend();
+  const cleanup = () => {
+    if (pyProc && !pyProc.killed) {
+      pyProc.kill('SIGTERM');
+    }
+  };
+  process.on('SIGINT', cleanup);
+  process.on('SIGTERM', cleanup);
+  process.on('exit', cleanup);
+
+  await waitForPythonReady();
+
   const app = express();
+  const httpServer = http.createServer(app);
   const PORT = Number(process.env.PORT || 3000);
 
   app.use(express.json({ limit: '30mb' }));
 
-  // Mount API routes before Vite middleware
-  app.use('/api', createApiRouter());
+  // Proxy all /api requests (including SSE streams) to Python 3.11 backend
+  app.use('/api', proxyToPython);
 
   if (process.env.NODE_ENV !== 'production') {
+    const hmrDisabled = process.env.DISABLE_HMR === 'true';
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: !hmrDisabled,
+        ws: { server: httpServer },
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -54,14 +155,13 @@ async function startServer() {
     });
   }
 
-  await bootstrapDemoFixtures();
-
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`RASTREA server running on http://0.0.0.0:${PORT}`);
+  httpServer.listen(PORT, '0.0.0.0', () => {
+    console.log(`RASTREA host server on http://0.0.0.0:${PORT} -> Python 3.11 API backend on :${PY_PORT}`);
   });
 }
 
 startServer().catch((err) => {
   console.error('Fatal server startup error:', err);
+  if (pyProc && !pyProc.killed) pyProc.kill('SIGTERM');
   process.exit(1);
 });

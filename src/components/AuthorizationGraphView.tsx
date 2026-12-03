@@ -119,21 +119,21 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
   }, [selectedEntityId, relationships]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#DCE4EC] dark:border-[#1B2638] pb-5">
+    <div className="space-y-8">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#D8E2EC] dark:border-[#1A2638] pb-6">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
-            Authorization Relationship Graph
+          <h1 className="font-display text-3xl font-semibold text-slate-950 dark:text-white tracking-tight">
+            Cross-Layer Authorization Topology
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Interactive evidence-backed topology linking roles, UI actions, backend routes, database policies, and regression tests.
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5 max-w-2xl">
+            Interactive evidence-backed map linking roles, UI gates, middleware guards, backend endpoints, PostgreSQL RLS policies, and tests.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <select
             value={selectedRepoId}
             onChange={(e) => onSelectRepo(e.target.value)}
-            className="px-3 py-2 text-xs rounded-md bg-white dark:bg-[#0D141F] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100"
+            className="px-3.5 py-2 text-xs rounded-md bg-white dark:bg-[#0B111B] border border-[#D8E2EC] dark:border-[#1E2B3E] text-slate-900 dark:text-slate-100"
           >
             {repositories.map((r) => (
               <option key={r.id} value={r.id}>
@@ -144,7 +144,7 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
           <button
             onClick={handleRebuild}
             disabled={rebuilding}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border border-[#D8E2EC] dark:border-[#1E2B3E] bg-white dark:bg-[#0B111B] hover:border-teal-500/60 text-slate-800 dark:text-slate-200 cursor-pointer whitespace-nowrap transition-colors"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${rebuilding ? 'animate-spin' : ''}`} />
             Rebuild Graph
@@ -152,43 +152,44 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
         </div>
       </div>
 
-      {/* Filter & Graph Controls */}
-      <div className="bg-white dark:bg-[#0D141F] border border-[#DCE4EC] dark:border-[#1B2638] rounded-lg p-3 flex flex-wrap items-center justify-between gap-3">
+      {/* Filter & Blueprint Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-[#D8E2EC]/70 dark:border-[#1A2638]/70">
         <div className="flex flex-wrap items-center gap-3">
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search node or file..."
-            className="px-3 py-1.5 text-xs rounded-md bg-slate-50 dark:bg-[#080D14] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 w-52"
+            className="px-3.5 py-2 text-xs rounded-md bg-white dark:bg-[#0B111B] border border-[#D8E2EC] dark:border-[#1E2B3E] text-slate-900 dark:text-slate-100 w-56 focus:outline-none focus:border-teal-500"
           />
           <select
             value={layerFilter}
             onChange={(e) => setLayerFilter(e.target.value)}
-            className="px-3 py-1.5 text-xs rounded-md bg-slate-50 dark:bg-[#080D14] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100"
+            className="px-3.5 py-2 text-xs rounded-md bg-white dark:bg-[#0B111B] border border-[#D8E2EC] dark:border-[#1E2B3E] text-slate-900 dark:text-slate-100"
           >
             <option value="all">All Layers</option>
-            <option value="auth_service">Roles & Auth</option>
+            <option value="auth_service">Roles &amp; Auth</option>
             <option value="frontend">Frontend UI</option>
             <option value="middleware">Middleware</option>
             <option value="backend">Backend API</option>
-            <option value="database">Database & RLS</option>
+            <option value="database">Database &amp; RLS</option>
             <option value="test">Tests</option>
           </select>
-          <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+          <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={onlyContradictions}
               onChange={(e) => setOnlyContradictions(e.target.checked)}
-              className="rounded border-slate-400"
+              className="rounded border-slate-400 accent-teal-500"
             />
-            Contradictions & Unsupported Only
+            Contradictions &amp; Unsupported Only
           </label>
         </div>
+
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => setZoom((z) => Math.max(0.5, z - 0.15))}
-            className="p-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+            className="p-2 rounded-md border border-[#D8E2EC] dark:border-[#1E2B3E] bg-white dark:bg-[#0B111B] hover:border-teal-500/60 text-slate-600 dark:text-slate-300 cursor-pointer"
             title="Zoom out"
           >
             <ZoomOut className="w-3.5 h-3.5" />
@@ -198,7 +199,7 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
           </span>
           <button
             onClick={() => setZoom((z) => Math.min(1.8, z + 0.15))}
-            className="p-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+            className="p-2 rounded-md border border-[#D8E2EC] dark:border-[#1E2B3E] bg-white dark:bg-[#0B111B] hover:border-teal-500/60 text-slate-600 dark:text-slate-300 cursor-pointer"
             title="Zoom in"
           >
             <ZoomIn className="w-3.5 h-3.5" />
@@ -208,7 +209,7 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
               setZoom(1);
               setPan({ x: 0, y: 0 });
             }}
-            className="p-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+            className="p-2 rounded-md border border-[#D8E2EC] dark:border-[#1E2B3E] bg-white dark:bg-[#0B111B] hover:border-teal-500/60 text-slate-600 dark:text-slate-300 cursor-pointer"
             title="Reset view"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -216,11 +217,11 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        {/* Interactive Graph Canvas */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+        {/* Interactive Architectural Blueprint Canvas */}
         <div
-          className="xl:col-span-8 bg-white dark:bg-[#0A1018] border border-[#DCE4EC] dark:border-[#1B2638] rounded-lg overflow-hidden relative select-none"
-          style={{ height: 540 }}
+          className="xl:col-span-8 rounded-xl border border-[#D8E2EC] dark:border-[#1E2B3E] bg-white dark:bg-[#070C14] rastrea-blueprint overflow-hidden relative select-none"
+          style={{ height: 560 }}
           onMouseDown={(e) => setDragging({ startX: e.clientX - pan.x, startY: e.clientY - pan.y })}
           onMouseMove={(e) => {
             if (dragging) {
@@ -230,18 +231,17 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
           onMouseUp={() => setDragging(null)}
           onMouseLeave={() => setDragging(null)}
         >
-          <svg className="w-full h-full cursor-grab active:cursor-grabbing" viewBox="0 0 1240 540">
+          <svg className="w-full h-full cursor-grab active:cursor-grabbing" viewBox="0 0 1240 560">
             <defs>
               <marker id="arrow-ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
                 <path d="M0,1 L7,4 L0,7 Z" fill="#14B8A6" />
               </marker>
               <marker id="arrow-bad" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-                <path d="M0,1 L7,4 L0,7 Z" fill="#DC2626" />
+                <path d="M0,1 L7,4 L0,7 Z" fill="#EF4444" />
               </marker>
             </defs>
 
             <g transform={`translate(${pan.x}, ${pan.y}) scale(${zoom})`}>
-              {/* Column Headers */}
               {LAYER_LABELS.map((col) => {
                 const x = LAYER_COLUMNS[col.layer];
                 return (
@@ -250,16 +250,16 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
                       x1={x}
                       y1={42}
                       x2={x}
-                      y2={520}
+                      y2={530}
                       stroke="currentColor"
-                      className="text-slate-200 dark:text-slate-800/70"
+                      className="text-slate-200 dark:text-slate-800/80"
                       strokeDasharray="4 4"
                     />
                     <text
                       x={x}
                       y={26}
                       textAnchor="middle"
-                      className="fill-slate-500 dark:fill-slate-400 text-[11px] font-semibold"
+                      className="fill-slate-500 dark:fill-slate-400 text-[11px] font-mono font-medium"
                     >
                       {col.label}
                     </text>
@@ -267,7 +267,6 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
                 );
               })}
 
-              {/* Edges */}
               {filteredRelationships.map((rel) => {
                 const src = positions.get(rel.sourceEntityId);
                 const dst = positions.get(rel.targetEntityId);
@@ -295,9 +294,9 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
                     <path
                       d={d}
                       fill="none"
-                      stroke={isConflict ? '#DC2626' : isHighlighted ? '#14B8A6' : '#64748B'}
-                      strokeWidth={isSelected ? 3 : isHighlighted ? 2.2 : 1.4}
-                      strokeOpacity={selectedEntityId && !isHighlighted ? 0.25 : 0.85}
+                      stroke={isConflict ? '#EF4444' : isHighlighted ? '#14B8A6' : '#64748B'}
+                      strokeWidth={isSelected ? 3.2 : isHighlighted ? 2.4 : 1.5}
+                      strokeOpacity={selectedEntityId && !isHighlighted ? 0.22 : 0.88}
                       strokeDasharray={isConflict ? '6 4' : undefined}
                       markerEnd={isConflict ? 'url(#arrow-bad)' : 'url(#arrow-ok)'}
                     />
@@ -305,7 +304,6 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
                 );
               })}
 
-              {/* Nodes */}
               {filteredEntities.map((ent) => {
                 const pos = positions.get(ent.id);
                 if (!pos) return null;
@@ -330,15 +328,15 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
                     <rect
                       width={152}
                       height={48}
-                      rx={6}
+                      rx={8}
                       className={
                         isSelected
-                          ? 'fill-teal-600 stroke-teal-400'
+                          ? 'fill-teal-600 stroke-cyan-300'
                           : hasConflict
-                          ? 'fill-red-950/60 dark:fill-red-950/50 stroke-red-500'
-                          : 'fill-slate-100 dark:fill-[#161F30] stroke-slate-300 dark:stroke-slate-700'
+                          ? 'fill-red-50 dark:fill-red-950/60 stroke-red-500'
+                          : 'fill-white dark:fill-[#0E1726] stroke-slate-300 dark:stroke-[#233248]'
                       }
-                      strokeWidth={isSelected ? 2 : 1.2}
+                      strokeWidth={isSelected ? 2 : 1.25}
                     />
                     <text
                       x={10}
@@ -364,34 +362,37 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
             </g>
           </svg>
 
-          <div className="absolute bottom-3 left-3 px-3 py-1.5 rounded bg-white/90 dark:bg-[#0D141F]/90 border border-[#DCE4EC] dark:border-[#1B2638] text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-4">
-            <span>Solid Blue: Evidence-supported relationship</span>
-            <span>Dashed Red: Contradiction or missing guard</span>
+          <div className="absolute bottom-3.5 left-3.5 px-3.5 py-2 rounded-lg bg-white/90 dark:bg-[#0B111B]/90 backdrop-blur-md border border-[#D8E2EC] dark:border-[#1E2B3E] text-[11px] text-slate-600 dark:text-slate-300 flex flex-wrap items-center gap-4">
+            <span className="font-mono text-teal-600 dark:text-teal-400">Solid Teal: Evidence-supported path</span>
+            <span aria-hidden="true">·</span>
+            <span className="font-mono text-red-600 dark:text-red-400">Dashed Red: Contradiction or missing guard</span>
           </div>
         </div>
 
-        {/* Evidence Inspector Drawer */}
-        <div className="xl:col-span-4 bg-white dark:bg-[#0D141F] border border-[#DCE4EC] dark:border-[#1B2638] rounded-lg p-5 space-y-4">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 border-b border-[#DCE4EC] dark:border-[#1B2638] pb-3">
-            Graph Evidence Inspector
-          </h2>
+        {/* Evidence Dossier Inspector */}
+        <div className="xl:col-span-4 border-t xl:border-t-0 xl:border-l border-[#D8E2EC] dark:border-[#1A2638] pt-6 xl:pt-0 xl:pl-8 space-y-5">
+          <div className="border-b border-[#D8E2EC] dark:border-[#1A2638] pb-3">
+            <h2 className="font-display text-base font-semibold text-slate-950 dark:text-white">
+              Evidence Dossier Inspector
+            </h2>
+          </div>
 
           {selectedRel ? (
-            <div className="space-y-3 text-xs">
-              <div className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+            <div className="space-y-4 text-xs">
+              <div className="font-mono font-semibold text-teal-700 dark:text-teal-400">
                 {selectedRel.relationshipType}
               </div>
               <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
                 {selectedRel.explanation}
               </p>
-              <div className="space-y-1 font-mono text-[11px] text-slate-500 border-t border-[#DCE4EC] dark:border-[#1B2638] pt-3">
+              <div className="space-y-1.5 font-mono text-[11px] text-slate-500 border-t border-[#D8E2EC] dark:border-[#1A2638] pt-3">
                 <div>File: {selectedRel.filePath}</div>
                 <div>Symbol: {selectedRel.symbolName}</div>
                 <div>Lines: {selectedRel.startLine}–{selectedRel.endLine}</div>
                 <div>Confidence: {(selectedRel.confidence * 100).toFixed(0)}%</div>
                 <div>
                   Status:{' '}
-                  <span className={selectedRel.contradicts ? 'text-red-500 font-semibold' : 'text-emerald-500'}>
+                  <span className={selectedRel.contradicts ? 'text-red-500 font-semibold' : 'text-emerald-500 font-semibold'}>
                     {selectedRel.contradicts
                       ? 'Contradicts across layers'
                       : selectedRel.supported
@@ -404,8 +405,10 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
           ) : selectedEntity ? (
             <div className="space-y-4 text-xs">
               <div>
-                <div className="font-mono text-[11px] text-slate-500">{selectedEntity.entityType} · {selectedEntity.layer}</div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 mt-0.5">
+                <div className="font-mono text-[11px] text-slate-500">
+                  {selectedEntity.entityType} · {selectedEntity.layer}
+                </div>
+                <div className="font-display text-base font-semibold text-slate-950 dark:text-white mt-0.5">
                   {selectedEntity.name}
                 </div>
                 <div className="font-mono text-[11px] text-slate-500 mt-1">
@@ -413,36 +416,40 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
                 </div>
               </div>
 
-              <div className="border-t border-[#DCE4EC] dark:border-[#1B2638] pt-3 space-y-2">
-                <div className="font-semibold text-slate-700 dark:text-slate-300">
+              <div className="border-t border-[#D8E2EC] dark:border-[#1A2638] pt-4 space-y-2.5">
+                <div className="font-semibold text-slate-800 dark:text-slate-200">
                   Connected Relationships ({connectedRels.length})
                 </div>
-                {connectedRels.map((r) => (
-                  <div
-                    key={r.id}
-                    onClick={() => {
-                      setSelectedRelId(r.id);
-                      setSelectedEntityId(null);
-                    }}
-                    className="p-2.5 rounded border border-[#DCE4EC] dark:border-[#1B2638] hover:border-teal-500 cursor-pointer space-y-1"
-                  >
-                    <div className="flex items-center justify-between font-mono text-[11px]">
-                      <span className={r.contradicts || !r.supported ? 'text-red-500 font-semibold' : 'text-teal-500'}>
-                        {r.relationshipType}
-                      </span>
-                      <span className="text-slate-500">{(r.confidence * 100).toFixed(0)}%</span>
-                    </div>
-                    <p className="text-slate-600 dark:text-slate-400">{r.explanation}</p>
-                  </div>
-                ))}
+                <div className="divide-y divide-[#D8E2EC] dark:divide-[#1A2638]">
+                  {connectedRels.map((r) => (
+                    <button
+                      key={r.id}
+                      onClick={() => {
+                        setSelectedRelId(r.id);
+                        setSelectedEntityId(null);
+                      }}
+                      className="w-full py-2.5 text-left hover:bg-slate-100/70 dark:hover:bg-white/[0.03] px-2 -mx-2 rounded cursor-pointer space-y-1 transition-colors"
+                    >
+                      <div className="flex items-center justify-between font-mono text-[11px]">
+                        <span className={r.contradicts || !r.supported ? 'text-red-500 font-semibold' : 'text-teal-500'}>
+                          {r.relationshipType}
+                        </span>
+                        <span className="text-slate-500 tabular-nums">{(r.confidence * 100).toFixed(0)}%</span>
+                      </div>
+                      <p className="text-slate-600 dark:text-slate-400">{r.explanation}</p>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           ) : (
-            <div className="text-xs text-slate-500 dark:text-slate-400 space-y-2">
-              <p>Click any node or edge in the authorization graph to inspect its file location, symbol, line range, and cross-layer consistency status.</p>
-              <div className="pt-2 font-mono tabular-nums text-[11px]">
-                Nodes: {entities.length} · Edges: {relationships.length} · Contradictions:{' '}
-                {relationships.filter((r) => r.contradicts || !r.supported).length}
+            <div className="text-xs text-slate-500 dark:text-slate-400 space-y-3">
+              <p className="leading-relaxed">
+                Select any node or edge in the architectural blueprint to inspect its source file location, symbol definition, line span, and cross-layer consistency status.
+              </p>
+              <div className="pt-2 font-mono tabular-nums text-[11px] text-slate-600 dark:text-slate-300">
+                {entities.length} Nodes · {relationships.length} Edges ·{' '}
+                {relationships.filter((r) => r.contradicts || !r.supported).length} Contradictions
               </div>
             </div>
           )}

@@ -19,6 +19,7 @@ import type {
   ToolExecution,
   VerificationRun,
 } from '../../shared/types';
+import { offlineStore } from './offlineStore';
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -32,15 +33,42 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
   return data as T;
 }
 
+async function withOfflineRead<T>(
+  fetcher: () => Promise<T>,
+  onSuccess: (val: T) => void,
+  fallback: () => T | undefined
+): Promise<T> {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    const cached = fallback();
+    if (cached !== undefined) return cached;
+  }
+  try {
+    const val = await fetcher();
+    onSuccess(val);
+    return val;
+  } catch (err) {
+    const cached = fallback();
+    if (cached !== undefined) return cached;
+    throw err;
+  }
+}
+
+export type OverviewResponse = {
+  stats: OverviewStats;
+  sie: SIEHealthStatus;
+  backendRuntime?: string;
+  geminiConfigured: boolean;
+  recentLogs: AuditLog[];
+  latestBenchmark: BenchmarkMetrics | null;
+};
+
 export const api = {
   getOverview: () =>
-    request<{
-      stats: OverviewStats;
-      sie: SIEHealthStatus;
-      geminiConfigured: boolean;
-      recentLogs: AuditLog[];
-      latestBenchmark: BenchmarkMetrics | null;
-    }>('/api/overview'),
+    withOfflineRead<OverviewResponse>(
+      () => request<OverviewResponse>('/api/overview'),
+      (val) => offlineStore.update('overview', val),
+      () => offlineStore.getSnapshot().overview
+    ),
 
   checkSieHealth: () =>
     request<SIEHealthStatus>('/api/sie/check', { method: 'POST' }),
@@ -54,15 +82,24 @@ export const api = {
       sie: SIEHealthStatus;
     }>('/api/sie/sync-all', { method: 'POST' }),
 
-  listRepositories: () => request<Repository[]>('/api/repositories'),
+  listRepositories: () =>
+    withOfflineRead<Repository[]>(
+      () => request<Repository[]>('/api/repositories'),
+      (val) => offlineStore.update('repositories', val),
+      () => offlineStore.getSnapshot().repositories
+    ),
 
   getRepositoryDetails: (id: string) =>
-    request<{
+    withOfflineRead<{
       repository: Repository;
       versions: RepositoryVersion[];
       files: IndexedFile[];
       symbols: CodeSymbol[];
-    }>(`/api/repositories/${id}`),
+    }>(
+      () => request(`/api/repositories/${id}`),
+      (val) => offlineStore.updateNested('repoDetails', id, val),
+      () => offlineStore.getSnapshot().repoDetails?.[id]
+    ),
 
   connectGitRepo: (url: string, name?: string) =>
     request<Repository>('/api/repositories/git', {
@@ -83,21 +120,38 @@ export const api = {
       graphSummary: { entities: number; relationships: number };
     }>(`/api/repositories/${id}/index`, { method: 'POST' }),
 
-  semanticSearch: (id: string, query: string, layer?: AuthLayer) =>
-    request<{
-      hits: SemanticSearchHit[];
-      mode: 'live_sie' | 'local_fallback';
-      sieError: string | null;
-    }>(`/api/repositories/${id}/search`, {
-      method: 'POST',
-      body: JSON.stringify({ query, layer, limit: 8 }),
-    }),
+  semanticSearch: async (id: string, query: string, layer?: AuthLayer) => {
+    try {
+      return await request<{
+        hits: SemanticSearchHit[];
+        mode: 'live_sie' | 'local_fallback';
+        sieError: string | null;
+      }>(`/api/repositories/${id}/search`, {
+        method: 'POST',
+        body: JSON.stringify({ query, layer, limit: 8 }),
+      });
+    } catch {
+      const hits = offlineStore.offlineSemanticSearch(id, query, layer);
+      if (hits.length > 0) {
+        return {
+          hits,
+          mode: 'local_fallback' as const,
+          sieError: 'Offline browser cache search active.',
+        };
+      }
+      throw new Error('Semantic search unavailable offline without cached repository symbols.');
+    }
+  },
 
   getGraph: (id: string) =>
-    request<{
+    withOfflineRead<{
       entities: AuthorizationEntity[];
       relationships: AuthorizationRelationship[];
-    }>(`/api/repositories/${id}/graph`),
+    }>(
+      () => request(`/api/repositories/${id}/graph`),
+      (val) => offlineStore.updateNested('graphs', id, val),
+      () => offlineStore.getSnapshot().graphs?.[id]
+    ),
 
   buildGraph: (id: string) =>
     request<{
@@ -106,8 +160,21 @@ export const api = {
     }>(`/api/repositories/${id}/graph/build`, { method: 'POST' }),
 
   listInvestigations: (repositoryId?: string) =>
-    request<Investigation[]>(
-      repositoryId ? `/api/investigations?repositoryId=${encodeURIComponent(repositoryId)}` : '/api/investigations'
+    withOfflineRead<Investigation[]>(
+      () =>
+        request<Investigation[]>(
+          repositoryId
+            ? `/api/investigations?repositoryId=${encodeURIComponent(repositoryId)}`
+            : '/api/investigations'
+        ),
+      (val) => {
+        if (!repositoryId) offlineStore.update('investigations', val);
+      },
+      () => {
+        const all = offlineStore.getSnapshot().investigations;
+        if (!all) return undefined;
+        return repositoryId ? all.filter((i) => i.repositoryId === repositoryId) : all;
+      }
     ),
 
   startInvestigation: (repositoryId: string, objective?: string) =>
@@ -121,11 +188,15 @@ export const api = {
     }),
 
   getInvestigationDetails: (id: string) =>
-    request<{
+    withOfflineRead<{
       investigation: Investigation;
       steps: InvestigationStep[];
       tools: ToolExecution[];
-    }>(`/api/investigations/${id}`),
+    }>(
+      () => request(`/api/investigations/${id}`),
+      (val) => offlineStore.updateNested('investigationDetails', id, val),
+      () => offlineStore.getSnapshot().investigationDetails?.[id]
+    ),
 
   listFindings: (params?: { repositoryId?: string; severity?: string; status?: string }) => {
     const q = new URLSearchParams();
@@ -133,15 +204,42 @@ export const api = {
     if (params?.severity) q.set('severity', params.severity);
     if (params?.status) q.set('status', params.status);
     const qs = q.toString();
-    return request<Finding[]>(qs ? `/api/findings?${qs}` : '/api/findings');
+    const isUnfiltered = !params?.repositoryId && !params?.severity && !params?.status;
+    return withOfflineRead<Finding[]>(
+      () => request<Finding[]>(qs ? `/api/findings?${qs}` : '/api/findings'),
+      (val) => {
+        if (isUnfiltered) offlineStore.update('findings', val);
+      },
+      () => {
+        const all = offlineStore.getSnapshot().findings;
+        if (!all) return undefined;
+        return all.filter(
+          (f) =>
+            (!params?.repositoryId || f.repositoryId === params.repositoryId) &&
+            (!params?.severity || f.severity === params.severity) &&
+            (!params?.status || f.status === params.status)
+        );
+      }
+    );
   },
 
   generateRepairForFinding: (findingId: string) =>
     request<RepairPlan>(`/api/findings/${findingId}/repair`, { method: 'POST' }),
 
   listRepairs: (repositoryId?: string) =>
-    request<RepairPlan[]>(
-      repositoryId ? `/api/repairs?repositoryId=${encodeURIComponent(repositoryId)}` : '/api/repairs'
+    withOfflineRead<RepairPlan[]>(
+      () =>
+        request<RepairPlan[]>(
+          repositoryId ? `/api/repairs?repositoryId=${encodeURIComponent(repositoryId)}` : '/api/repairs'
+        ),
+      (val) => {
+        if (!repositoryId) offlineStore.update('repairs', val);
+      },
+      () => {
+        const all = offlineStore.getSnapshot().repairs;
+        if (!all) return undefined;
+        return repositoryId ? all.filter((r) => r.repositoryId === repositoryId) : all;
+      }
     ),
 
   decideApproval: (approvalId: string, decision: 'approved' | 'rejected', comment?: string) =>
@@ -157,16 +255,40 @@ export const api = {
     ),
 
   listVerifications: (repositoryId?: string) =>
-    request<VerificationRun[]>(
-      repositoryId ? `/api/verifications?repositoryId=${encodeURIComponent(repositoryId)}` : '/api/verifications'
+    withOfflineRead<VerificationRun[]>(
+      () =>
+        request<VerificationRun[]>(
+          repositoryId
+            ? `/api/verifications?repositoryId=${encodeURIComponent(repositoryId)}`
+            : '/api/verifications'
+        ),
+      (val) => {
+        if (!repositoryId) offlineStore.update('verifications', val);
+      },
+      () => {
+        const all = offlineStore.getSnapshot().verifications;
+        if (!all) return undefined;
+        return repositoryId ? all.filter((v) => v.repositoryId === repositoryId) : all;
+      }
     ),
 
   rerunVerification: (repairPlanId: string) =>
     request<VerificationRun>(`/api/verifications/${repairPlanId}/run`, { method: 'POST' }),
 
   listAuditLogs: (repositoryId?: string) =>
-    request<AuditLog[]>(
-      repositoryId ? `/api/audit-logs?repositoryId=${encodeURIComponent(repositoryId)}` : '/api/audit-logs'
+    withOfflineRead<AuditLog[]>(
+      () =>
+        request<AuditLog[]>(
+          repositoryId ? `/api/audit-logs?repositoryId=${encodeURIComponent(repositoryId)}` : '/api/audit-logs'
+        ),
+      (val) => {
+        if (!repositoryId) offlineStore.update('auditLogs', val);
+      },
+      () => {
+        const all = offlineStore.getSnapshot().auditLogs;
+        if (!all) return undefined;
+        return repositoryId ? all.filter((l) => l.repositoryId === repositoryId) : all;
+      }
     ),
 
   probeSafetyAction: (action: string, repositoryId?: string) =>
@@ -175,8 +297,31 @@ export const api = {
       body: JSON.stringify({ action, repositoryId }),
     }),
 
-  listBenchmarks: () => request<BenchmarkMetrics[]>('/api/benchmarks'),
+  listBenchmarks: () =>
+    withOfflineRead<BenchmarkMetrics[]>(
+      () => request<BenchmarkMetrics[]>('/api/benchmarks'),
+      (val) => offlineStore.update('benchmarks', val),
+      () => offlineStore.getSnapshot().benchmarks
+    ),
 
   runBenchmarkSuite: () =>
     request<BenchmarkMetrics>('/api/benchmarks/run', { method: 'POST' }),
+
+  async downloadOfflineBackup(): Promise<void> {
+    let payload: unknown;
+    try {
+      payload = await request('/api/offline/export');
+    } catch {
+      payload = offlineStore.getSnapshot();
+    }
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `rastrea-offline-snapshot-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  },
 };
