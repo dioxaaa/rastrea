@@ -1,0 +1,8 @@
+{
+  "name": "SCHEMALENS",
+  "description": "Agentic Cross-Layer Authorization Consistency Auditor that discovers, investigates, explains, and safely repairs authorization inconsistencies across software repositories.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

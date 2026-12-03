@@ -1,0 +1,9 @@
+CREATE TABLE invoices (
+  id TEXT PRIMARY KEY,
+  org_id TEXT NOT NULL,
+  owner_id TEXT NOT NULL,
+  amount_cents INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open'
+);
+
+ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;
