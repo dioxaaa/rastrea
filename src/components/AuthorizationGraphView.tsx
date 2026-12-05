@@ -332,7 +332,7 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
                     <path
                       d={d}
                       fill="none"
-                      stroke={isConflict ? '#DC2626' : isHighlighted ? '#14B8A6' : '#5C7688'}
+                      stroke={isConflict ? '#DC2626' : isHighlighted ? '#5A8F7A' : '#5C7688'}
                       strokeWidth={isSelected ? 3 : isHighlighted ? 2.2 : 1.4}
                       strokeOpacity={selectedEntityId && !isHighlighted ? 0.2 : 0.85}
                       strokeDasharray={isConflict ? '6 4' : undefined}
@@ -369,7 +369,7 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
                       rx={6}
                       className={
                         isSelected
-                          ? 'fill-[#0F766E] stroke-[#2DD4BF]'
+                          ? 'fill-[#3B6152] stroke-[#94C0AE]'
                           : hasConflict
                           ? 'fill-red-50 dark:fill-red-950/60 stroke-red-500'
                           : 'fill-white dark:fill-[#0D1824] stroke-[#C0D1DA] dark:stroke-[#233B50]'
