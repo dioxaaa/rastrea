@@ -342,20 +342,25 @@ export default function App() {
           className="flex items-center justify-center bg-transparent cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 rounded-sm"
           title="RASTREA"
         >
-          <span className="w-[164px] h-[44px] flex items-center justify-center overflow-hidden">
-            {!logoError ? (
-              <img
-                src="/assets/aistudio/Rastrea_logo_321bd3b7.png"
-                alt="RASTREA"
-                referrerPolicy="no-referrer"
-                onError={() => setLogoError(true)}
-                className="w-[184px] max-w-none h-auto shrink-0 select-none"
-              />
-            ) : (
-              <span className="font-display font-bold tracking-wider text-sm text-[#EFF6F8] whitespace-nowrap">
-                RASTREA
+          <span className="h-[44px] flex items-center gap-2.5">
+            {!logoError && (
+              <span className="rastrea-mark-badge w-9 h-9 rounded-lg flex items-center justify-center shrink-0">
+                <img
+                  src="/rastrea-mark.svg"
+                  alt=""
+                  aria-hidden="true"
+                  onError={() => setLogoError(true)}
+                  className="w-8 h-8 select-none"
+                  draggable={false}
+                />
               </span>
             )}
+            <span className="flex flex-col items-start gap-1">
+              <span className="rastrea-wordmark text-[22px] whitespace-nowrap">RASTREA</span>
+              <span className="text-[8px] font-medium uppercase tracking-[0.14em] text-[#89A4B8] whitespace-nowrap">
+                Authorization Intelligence
+              </span>
+            </span>
           </span>
         </button>
         <button
