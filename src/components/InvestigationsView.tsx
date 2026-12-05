@@ -89,12 +89,12 @@ export const InvestigationsView: React.FC<InvestigationsViewProps> = ({
   return (
     <div className="space-y-6">
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] flex items-center justify-center shrink-0 mt-0.5">
-          <SearchCode className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+        <div className="w-9 h-9 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] flex items-center justify-center shrink-0 mt-0.5">
+          <SearchCode className="w-4 h-4 text-teal-700 dark:text-teal-400" />
         </div>
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="font-display text-xl font-semibold text-zinc-950 dark:text-white">
+            <h1 className="font-display text-xl font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
               Investigations
             </h1>
             <HelpTip
@@ -102,7 +102,7 @@ export const InvestigationsView: React.FC<InvestigationsViewProps> = ({
               description="Select a repository and click Start Investigation. RASTREA inspects routes, roles, UI checks, and database rules step by step and records every check."
             />
           </div>
-          <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+          <p className="text-xs text-[#486274] dark:text-[#89A4B8] mt-0.5">
             Run automated permission audits on any repository.
           </p>
         </div>
@@ -117,12 +117,12 @@ export const InvestigationsView: React.FC<InvestigationsViewProps> = ({
       {/* Launch Form */}
       <form
         onSubmit={handleRunInvestigation}
-        className="p-3.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] flex flex-col lg:flex-row gap-2.5 items-stretch lg:items-center"
+        className="p-3.5 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] flex flex-col lg:flex-row gap-2.5 items-stretch lg:items-center"
       >
         <select
           value={selectedRepoId}
           onChange={(e) => onSelectRepo(e.target.value)}
-          className="px-3 py-2 text-xs rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-950 dark:text-zinc-100 lg:w-64"
+          className="px-3 py-2 text-xs rounded-md bg-[#F7FAFB] dark:bg-[#08111A] border border-[#D3E0E6] dark:border-[#1D3244] text-[#0B1722] dark:text-[#EFF6F8] focus:outline-none focus:border-teal-600 dark:focus:border-teal-400 lg:w-64"
         >
           {repositories.map((r) => (
             <option key={r.id} value={r.id}>
@@ -135,12 +135,12 @@ export const InvestigationsView: React.FC<InvestigationsViewProps> = ({
           value={objective}
           onChange={(e) => setObjective(e.target.value)}
           placeholder="Audit objective (optional — defaults to full cross-layer authorization scan)"
-          className="flex-1 px-3 py-2 text-xs rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-950 dark:text-zinc-100 focus:outline-none focus:border-blue-500"
+          className="flex-1 px-3 py-2 text-xs rounded-md bg-[#F7FAFB] dark:bg-[#08111A] border border-[#D3E0E6] dark:border-[#1D3244] text-[#0B1722] dark:text-[#EFF6F8] placeholder:text-[#6A8396] focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
         />
         <button
           type="submit"
           disabled={running || !selectedRepoId}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium rounded-md bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white whitespace-nowrap shrink-0 cursor-pointer transition-colors"
         >
           <Play className="w-3.5 h-3.5" />
           {running ? 'Running Audit...' : 'Start Investigation'}
@@ -148,18 +148,18 @@ export const InvestigationsView: React.FC<InvestigationsViewProps> = ({
       </form>
 
       {/* Master-Detail Workspace Container */}
-      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-zinc-200 dark:divide-zinc-800 overflow-hidden">
+      <div className="rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#D3E0E6] dark:divide-[#1D3244] overflow-hidden">
         {/* Session List */}
         <div className="lg:col-span-4 flex flex-col">
-          <div className="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 bg-zinc-50/70 dark:bg-zinc-900/40">
+          <div className="px-4 py-3 border-b border-[#D3E0E6] dark:border-[#1D3244] text-xs font-semibold text-[#0B1722] dark:text-[#EFF6F8] bg-[#F7FAFB] dark:bg-[#132333]/65">
             Audit History ({investigations.length})
           </div>
           {investigations.length === 0 ? (
-            <div className="p-6 text-xs text-zinc-500">
+            <div className="p-6 text-xs text-[#5C7688] dark:text-[#89A4B8]">
               No investigations recorded yet. Start one above to inspect trace steps and tool calls.
             </div>
           ) : (
-            <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
+            <div className="divide-y divide-[#D3E0E6] dark:divide-[#1D3244]">
               {investigations.map((inv) => {
                 const isSelected = inv.id === detail?.investigation?.id;
                 return (
@@ -168,12 +168,12 @@ export const InvestigationsView: React.FC<InvestigationsViewProps> = ({
                     onClick={() => onSelectInvestigation(inv.id)}
                     className={`w-full text-left px-4 py-3.5 transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-blue-50/80 dark:bg-blue-500/10'
-                        : 'hover:bg-zinc-50 dark:hover:bg-zinc-900/50'
+                        ? 'bg-teal-500/10 dark:bg-teal-400/10 border-l-2 border-l-teal-700 dark:border-l-teal-400'
+                        : 'hover:bg-[#F7FAFB] dark:hover:bg-[#132333]/50'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-zinc-950 dark:text-zinc-100 truncate">
+                      <span className="text-xs font-semibold text-[#0B1722] dark:text-[#EFF6F8] truncate">
                         {inv.title}
                       </span>
                       <span
@@ -188,7 +188,7 @@ export const InvestigationsView: React.FC<InvestigationsViewProps> = ({
                         {inv.status}
                       </span>
                     </div>
-                    <div className="mt-1 text-[11px] font-mono tabular-nums text-zinc-500 flex flex-wrap gap-1.5">
+                    <div className="mt-1 text-[11px] font-mono tabular-nums text-[#5C7688] dark:text-[#7E99AD] flex flex-wrap gap-1.5">
                       <span>{inv.agentModel}</span>
                       <span>·</span>
                       <span>{inv.sieMode}</span>
@@ -210,25 +210,25 @@ export const InvestigationsView: React.FC<InvestigationsViewProps> = ({
         <div className="lg:col-span-8 p-5 space-y-6">
           {detail?.investigation ? (
             <>
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-zinc-800">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-[#D3E0E6] dark:border-[#1D3244]">
                 <div>
-                  <h2 className="font-display text-base font-semibold text-zinc-950 dark:text-white">
+                  <h2 className="font-display text-base font-semibold text-[#0B1722] dark:text-white">
                     {detail.investigation.title}
                   </h2>
-                  <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
+                  <p className="text-xs text-[#486274] dark:text-[#89A4B8] mt-1 leading-relaxed">
                     {detail.investigation.objective}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     onClick={() => onNavigate('findings')}
-                    className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium rounded-md border border-[#D3E0E6] dark:border-[#1D3244] hover:bg-[#EBF2F5] dark:hover:bg-[#132333] text-[#0B1722] dark:text-[#DCE9F0] cursor-pointer whitespace-nowrap transition-colors"
                   >
                     Findings <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => onNavigate('repairs')}
-                    className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 text-white cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-medium rounded-md bg-teal-700 hover:bg-teal-800 text-white cursor-pointer whitespace-nowrap transition-colors"
                   >
                     Review Repairs <ArrowRight className="w-3.5 h-3.5" />
                   </button>
@@ -243,11 +243,11 @@ export const InvestigationsView: React.FC<InvestigationsViewProps> = ({
 
               {/* Execution Steps */}
               <div className="space-y-2.5">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                  <ListChecks className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
+                  <ListChecks className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                   Execution Plan
                 </div>
-                <div className="border border-zinc-200 dark:border-zinc-800 rounded-md divide-y divide-zinc-200 dark:divide-zinc-800">
+                <div className="border border-[#D3E0E6] dark:border-[#1D3244] rounded-md divide-y divide-[#D3E0E6] dark:divide-[#1D3244]">
                   {detail.steps.map((step) => (
                     <div key={step.id} className="px-4 py-3 flex items-start justify-between gap-4">
                       <div className="flex items-start gap-2.5">
@@ -259,15 +259,15 @@ export const InvestigationsView: React.FC<InvestigationsViewProps> = ({
                           <Clock className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
                         )}
                         <div>
-                          <div className="text-xs font-medium text-zinc-950 dark:text-zinc-100">
+                          <div className="text-xs font-medium text-[#0B1722] dark:text-[#EFF6F8]">
                             {step.stepOrder}. {step.title}
                           </div>
-                          <div className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5 leading-relaxed">
+                          <div className="text-xs text-[#486274] dark:text-[#89A4B8] mt-0.5 leading-relaxed">
                             {step.reasoning || step.description}
                           </div>
                         </div>
                       </div>
-                      <span className="text-[11px] font-mono text-zinc-500 shrink-0">
+                      <span className="text-[11px] font-mono text-[#5C7688] dark:text-[#7E99AD] shrink-0">
                         {step.status}
                       </span>
                     </div>
@@ -277,11 +277,11 @@ export const InvestigationsView: React.FC<InvestigationsViewProps> = ({
 
               {/* Tool Invocations */}
               <div className="space-y-2.5">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                  <Wrench className="w-3.5 h-3.5 text-zinc-500" />
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
+                  <Wrench className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                   Tool Executions ({detail.tools.length})
                 </div>
-                <div className="border border-zinc-200 dark:border-zinc-800 rounded-md divide-y divide-zinc-200 dark:divide-zinc-800">
+                <div className="border border-[#D3E0E6] dark:border-[#1D3244] rounded-md divide-y divide-[#D3E0E6] dark:divide-[#1D3244]">
                   {detail.tools.map((tool) => {
                     const isOpen = expandedToolId === tool.id;
                     return (
@@ -291,11 +291,11 @@ export const InvestigationsView: React.FC<InvestigationsViewProps> = ({
                           className="w-full flex items-center justify-between gap-3 text-left cursor-pointer"
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <Wrench className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                            <span className="font-mono font-medium text-zinc-950 dark:text-zinc-100">
+                            <Wrench className="w-3.5 h-3.5 text-[#6A8396] shrink-0" />
+                            <span className="font-mono font-medium text-[#0B1722] dark:text-[#EFF6F8]">
                               {tool.toolName}
                             </span>
-                            <span className="text-zinc-500 dark:text-zinc-400 truncate">
+                            <span className="text-[#5C7688] dark:text-[#89A4B8] truncate">
                               — {tool.resultSummary}
                             </span>
                           </div>
@@ -309,15 +309,15 @@ export const InvestigationsView: React.FC<InvestigationsViewProps> = ({
                             >
                               {tool.status}
                             </span>
-                            <span className="text-zinc-500">{tool.durationMs}ms</span>
+                            <span className="text-[#5C7688] dark:text-[#7E99AD]">{tool.durationMs}ms</span>
                           </div>
                         </button>
                         {isOpen && (
                           <div className="mt-3 space-y-2 pl-5">
-                            <div className="text-[11px] font-mono text-zinc-500">
+                            <div className="text-[11px] font-mono text-[#5C7688] dark:text-[#89A4B8]">
                               Args: {tool.argumentsJson}
                             </div>
-                            <pre className="p-3 rounded-md bg-[#0D1017] border border-zinc-800 text-xs leading-5 font-mono overflow-x-auto max-h-60 text-zinc-200">
+                            <pre className="p-3 rounded-md bg-[#060E16] border border-[#1D3244] text-xs leading-5 font-mono overflow-x-auto max-h-60 text-[#DCE9F0]">
                               {tool.resultJson}
                             </pre>
                           </div>
@@ -330,10 +330,10 @@ export const InvestigationsView: React.FC<InvestigationsViewProps> = ({
             </>
           ) : (
             <div className="py-12 text-center space-y-2.5">
-              <div className="w-10 h-10 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 flex items-center justify-center mx-auto">
-                <SearchCode className="w-4 h-4 text-zinc-500" />
+              <div className="w-10 h-10 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-[#F7FAFB] dark:bg-[#132333] flex items-center justify-center mx-auto">
+                <SearchCode className="w-4 h-4 text-[#5C7688]" />
               </div>
-              <div className="text-xs text-zinc-500">
+              <div className="text-xs text-[#5C7688] dark:text-[#89A4B8]">
                 Select an investigation or click Start Investigation above.
               </div>
             </div>

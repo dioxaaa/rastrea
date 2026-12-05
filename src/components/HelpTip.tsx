@@ -44,10 +44,10 @@ export const HelpTip: React.FC<HelpTipProps> = ({
         aria-label={`How ${title} works`}
         aria-expanded={open}
         title={`How ${title} works`}
-        className={`w-5 h-5 rounded-full inline-flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+        className={`w-5 h-5 rounded-full inline-flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 ${
           open
-            ? 'bg-blue-600 text-white'
-            : 'text-zinc-400 hover:text-blue-600 dark:text-zinc-500 dark:hover:text-blue-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+            ? 'bg-teal-700 text-white'
+            : 'text-[#6A8396] hover:text-teal-700 dark:text-[#7E99AD] dark:hover:text-teal-300 hover:bg-[#EBF2F5] dark:hover:bg-[#132333]'
         }`}
       >
         <AlertCircle className="w-3.5 h-3.5" />
@@ -57,24 +57,24 @@ export const HelpTip: React.FC<HelpTipProps> = ({
         <div
           role="dialog"
           aria-label={title}
-          className={`absolute top-full mt-2 w-64 sm:w-72 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-3 shadow-lg z-50 text-left ${
+          className={`absolute top-full mt-2 w-64 sm:w-72 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] p-3 shadow-lg z-50 text-left ${
             align === 'right' ? 'right-0' : 'left-0'
           }`}
         >
           <div className="flex items-start justify-between gap-2">
-            <div className="text-xs font-semibold text-zinc-950 dark:text-zinc-100">
+            <div className="text-xs font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
               {title}
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close help"
-              className="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer shrink-0"
+              className="text-[#6A8396] hover:text-[#0B1722] dark:hover:text-[#EFF6F8] cursor-pointer shrink-0"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
-          <p className="mt-1.5 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed font-normal">
+          <p className="mt-1.5 text-xs text-[#486274] dark:text-[#9BB3C4] leading-relaxed font-normal">
             {description}
           </p>
         </div>

@@ -37,7 +37,11 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import layerBlueprintImg from '../assets/images/overview_layer_blueprint_1796375081370.jpg';
+import layerClientGuardsImg from '../assets/images/layer_client_guards_1796474008309.jpg';
+import layerBackendRoutesImg from '../assets/images/layer_backend_routes_1796474009794.jpg';
+import layerMiddlewareRolesImg from '../assets/images/layer_middleware_roles_1796474008309.jpg';
+import layerDatabaseRlsImg from '../assets/images/layer_database_rls_1796474009759.jpg';
+import layerRegressionSuiteImg from '../assets/images/layer_regression_suite_1796474010265.jpg';
 import { HelpTip } from './HelpTip';
 import type {
   AuditLog,
@@ -69,30 +73,40 @@ const LAYERS = [
     title: 'Client Guards',
     detail: 'Extracts React route guards, conditional controls, and client role checks.',
     icon: LayoutTemplate,
+    image: layerClientGuardsImg,
+    imageAlt: 'Five-layer authorization stack highlighting the Client Guards UI layer in teal',
   },
   {
     id: 'backend',
     title: 'Backend Routes',
     detail: 'Maps Express and FastAPI endpoints to required permission assertions.',
     icon: Server,
+    image: layerBackendRoutesImg,
+    imageAlt: 'Five-layer authorization stack highlighting the Backend Routes API layer in teal',
   },
   {
     id: 'auth_service',
     title: 'Middleware & Roles',
     detail: 'Reconciles role matrices, middleware decorators, and claim definitions.',
     icon: KeyRound,
+    image: layerMiddlewareRolesImg,
+    imageAlt: 'Five-layer authorization stack highlighting the Middleware and Roles security layer in teal',
   },
   {
     id: 'database',
     title: 'Database RLS',
     detail: 'Compares PostgreSQL CREATE POLICY clauses against API mutation routes.',
     icon: Database,
+    image: layerDatabaseRlsImg,
+    imageAlt: 'Five-layer authorization stack highlighting the Database RLS policy layer in emerald teal',
   },
   {
     id: 'test',
     title: 'Regression Suite',
     detail: 'Runs node --test suites inside isolated workspace copies before approval.',
     icon: FlaskConical,
+    image: layerRegressionSuiteImg,
+    imageAlt: 'Five-layer authorization stack highlighting the Regression Suite sandbox base in emerald teal',
   },
 ] as const;
 
@@ -138,20 +152,20 @@ const FindingsTrendTooltip: React.FC<TrendTooltipProps> = ({ active, payload }) 
   if (!pt) return null;
 
   return (
-    <div className="rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-2 text-[11px] shadow-sm">
-      <div className="font-medium text-zinc-900 dark:text-zinc-100 font-mono mb-1">
+    <div className="rounded-md border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] px-2.5 py-2 text-[11px] shadow-sm">
+      <div className="font-medium text-[#0B1722] dark:text-[#EFF6F8] font-mono mb-1">
         {pt.label} · {pt.date}
       </div>
-      <div className="flex items-center justify-between gap-4 text-zinc-600 dark:text-zinc-300">
+      <div className="flex items-center justify-between gap-4 text-[#486274] dark:text-[#9BB3C4]">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2 h-0.5 bg-red-600 dark:bg-red-400 inline-block" />
           Open findings
         </span>
-        <span className="font-mono tabular-nums font-medium text-zinc-950 dark:text-white">
+        <span className="font-mono tabular-nums font-medium text-[#0B1722] dark:text-white">
           {pt.openFindings}
         </span>
       </div>
-      <div className="flex items-center justify-between gap-4 text-zinc-600 dark:text-zinc-300 mt-0.5">
+      <div className="flex items-center justify-between gap-4 text-[#486274] dark:text-[#9BB3C4] mt-0.5">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2 h-0.5 bg-emerald-600 dark:bg-emerald-400 inline-block" />
           Verified / repaired
@@ -187,27 +201,27 @@ const SeverityTooltip: React.FC<SeverityTooltipProps> = ({ active, payload }) =>
   if (!item) return null;
 
   return (
-    <div className="rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-2 text-[11px] shadow-sm">
-      <div className="font-medium text-zinc-900 dark:text-zinc-100 mb-1 flex items-center gap-1.5">
+    <div className="rounded-md border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] px-2.5 py-2 text-[11px] shadow-sm">
+      <div className="font-medium text-[#0B1722] dark:text-[#EFF6F8] mb-1 flex items-center gap-1.5">
         <span
           className="w-2 h-2 rounded-xs inline-block"
           style={{ backgroundColor: item.color }}
         />
         {item.severity} Severity
       </div>
-      <div className="flex items-center justify-between gap-4 text-zinc-600 dark:text-zinc-300">
+      <div className="flex items-center justify-between gap-4 text-[#486274] dark:text-[#9BB3C4]">
         <span>Total findings</span>
-        <span className="font-mono tabular-nums font-medium text-zinc-950 dark:text-white">
+        <span className="font-mono tabular-nums font-medium text-[#0B1722] dark:text-white">
           {item.count}
         </span>
       </div>
-      <div className="flex items-center justify-between gap-4 text-zinc-600 dark:text-zinc-300 mt-0.5">
+      <div className="flex items-center justify-between gap-4 text-[#486274] dark:text-[#9BB3C4] mt-0.5">
         <span>Open</span>
         <span className="font-mono tabular-nums font-medium text-red-600 dark:text-red-400">
           {item.openCount}
         </span>
       </div>
-      <div className="flex items-center justify-between gap-4 text-zinc-600 dark:text-zinc-300 mt-0.5">
+      <div className="flex items-center justify-between gap-4 text-[#486274] dark:text-[#9BB3C4] mt-0.5">
         <span>Verified / repaired</span>
         <span className="font-mono tabular-nums font-medium text-emerald-600 dark:text-emerald-400">
           {item.resolvedCount}
@@ -231,7 +245,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   onStartQuickInvestigation,
 }) => {
   const [activeLayer, setActiveLayer] = useState<(typeof LAYERS)[number]['id']>('backend');
-  const [blueprintError, setBlueprintError] = useState(false);
+  const [failedLayerImages, setFailedLayerImages] = useState<Record<string, boolean>>({});
   const [reportMenuOpen, setReportMenuOpen] = useState(false);
   const reportMenuRef = useRef<HTMLDivElement>(null);
 
@@ -361,8 +375,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     }> = [
       { key: 'critical', severity: 'Critical', color: '#DC2626', textClass: 'text-red-600 dark:text-red-400' },
       { key: 'high', severity: 'High', color: '#D97706', textClass: 'text-amber-600 dark:text-amber-400' },
-      { key: 'medium', severity: 'Medium', color: '#2563EB', textClass: 'text-blue-600 dark:text-blue-400' },
-      { key: 'low', severity: 'Low', color: '#71717A', textClass: 'text-zinc-600 dark:text-zinc-400' },
+      { key: 'medium', severity: 'Medium', color: '#0D9488', textClass: 'text-teal-700 dark:text-teal-400' },
+      { key: 'low', severity: 'Low', color: '#64748B', textClass: 'text-[#486274] dark:text-[#89A4B8]' },
     ];
 
     const counts: Record<SeverityBucket['key'], { total: number; open: number; resolved: number }> = {
@@ -543,12 +557,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] flex items-center justify-center shrink-0 mt-0.5">
-            <Layers className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+          <div className="w-9 h-9 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] flex items-center justify-center shrink-0 mt-0.5">
+            <Layers className="w-4 h-4 text-teal-700 dark:text-teal-400" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="font-display text-xl font-semibold text-zinc-950 dark:text-white">
+              <h1 className="font-display text-xl font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
                 Overview
               </h1>
               <HelpTip
@@ -556,7 +570,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 description="Your main summary of connected codebases, permission issues found, and verified fixes. Click any step below or the ! icons to see how each part works."
               />
             </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+            <p className="text-xs text-[#486274] dark:text-[#89A4B8] mt-0.5">
               Security posture, findings, and sandbox verification.
             </p>
           </div>
@@ -569,28 +583,28 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               onClick={() => setReportMenuOpen((prev) => !prev)}
               aria-haspopup="menu"
               aria-expanded={reportMenuOpen}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] hover:bg-zinc-50 dark:hover:bg-zinc-900 text-zinc-800 dark:text-zinc-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] hover:bg-[#EBF2F5] dark:hover:bg-[#132333] text-[#0B1722] dark:text-[#DCE9F0] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5 text-zinc-500" />
+              <Download className="w-3.5 h-3.5 text-[#5C7688] dark:text-[#89A4B8]" />
               Download Report
-              <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
+              <ChevronDown className="w-3.5 h-3.5 text-[#6A8396]" />
             </button>
 
             {reportMenuOpen && (
               <div
                 role="menu"
-                className="absolute right-0 mt-1.5 w-48 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] shadow-lg py-1 z-40"
+                className="absolute right-0 mt-1.5 w-48 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] shadow-lg py-1 z-40"
               >
                 <button
                   type="button"
                   role="menuitem"
                   onClick={handleExportJson}
-                  className="w-full px-3 py-2 text-left text-xs text-zinc-800 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-900/60 flex items-center gap-2.5 cursor-pointer"
+                  className="w-full px-3 py-2 text-left text-xs text-[#0B1722] dark:text-[#EFF6F8] hover:bg-[#EBF2F5] dark:hover:bg-[#132333] flex items-center gap-2.5 cursor-pointer"
                 >
-                  <FileJson className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                  <FileJson className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
                   <div>
                     <div className="font-medium">Export JSON</div>
-                    <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">
                       Structured bundle
                     </div>
                   </div>
@@ -599,12 +613,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   type="button"
                   role="menuitem"
                   onClick={handleExportCsv}
-                  className="w-full px-3 py-2 text-left text-xs text-zinc-800 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-900/60 flex items-center gap-2.5 cursor-pointer"
+                  className="w-full px-3 py-2 text-left text-xs text-[#0B1722] dark:text-[#EFF6F8] hover:bg-[#EBF2F5] dark:hover:bg-[#132333] flex items-center gap-2.5 cursor-pointer"
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <div>
                     <div className="font-medium">Export CSV</div>
-                    <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">
                       Spreadsheet table
                     </div>
                   </div>
@@ -616,7 +630,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <button
             onClick={onRunBenchmark}
             disabled={runningBenchmark}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-md bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Play className="w-3.5 h-3.5" />
             {runningBenchmark ? 'Running...' : 'Run Benchmark'}
@@ -624,16 +638,21 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </div>
       </div>
 
-      {/* Simple 4-Step Quick Workflow Strip */}
-      <section className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-2.5">
+      {/* Interactive 4-Step Quick Workflow Strip */}
+      <section className="rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] p-2.5">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button
             type="button"
             onClick={() => onNavigate('repositories')}
-            className="text-left px-3 py-2 rounded-md bg-zinc-50 dark:bg-zinc-900/60 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer"
+            className="group text-left px-3 py-2.5 rounded-md border border-transparent hover:border-teal-500/35 bg-[#F7FAFB] dark:bg-[#132333]/65 hover:bg-teal-500/8 dark:hover:bg-teal-400/10 transition-all duration-150 cursor-pointer"
           >
-            <div className="text-[11px] font-mono text-blue-600 dark:text-blue-400">1. Add Repo</div>
-            <div className="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate mt-0.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-mono text-teal-700 dark:text-teal-400 font-medium">
+                01. Add Repo
+              </span>
+              <ArrowRight className="w-3 h-3 text-teal-600 dark:text-teal-400 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+            </div>
+            <div className="text-xs font-medium text-[#0B1722] dark:text-[#EFF6F8] truncate mt-0.5">
               Connect or upload code
             </div>
           </button>
@@ -644,30 +663,45 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 ? onStartQuickInvestigation(repositories[0].id)
                 : onNavigate('investigations')
             }
-            className="text-left px-3 py-2 rounded-md bg-zinc-50 dark:bg-zinc-900/60 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer"
+            className="group text-left px-3 py-2.5 rounded-md border border-transparent hover:border-teal-500/35 bg-[#F7FAFB] dark:bg-[#132333]/65 hover:bg-teal-500/8 dark:hover:bg-teal-400/10 transition-all duration-150 cursor-pointer"
           >
-            <div className="text-[11px] font-mono text-blue-600 dark:text-blue-400">2. Run Scan</div>
-            <div className="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate mt-0.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-mono text-teal-700 dark:text-teal-400 font-medium">
+                02. Run Scan
+              </span>
+              <ArrowRight className="w-3 h-3 text-teal-600 dark:text-teal-400 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+            </div>
+            <div className="text-xs font-medium text-[#0B1722] dark:text-[#EFF6F8] truncate mt-0.5">
               Check permission rules
             </div>
           </button>
           <button
             type="button"
             onClick={() => onNavigate('findings')}
-            className="text-left px-3 py-2 rounded-md bg-zinc-50 dark:bg-zinc-900/60 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer"
+            className="group text-left px-3 py-2.5 rounded-md border border-transparent hover:border-teal-500/35 bg-[#F7FAFB] dark:bg-[#132333]/65 hover:bg-teal-500/8 dark:hover:bg-teal-400/10 transition-all duration-150 cursor-pointer"
           >
-            <div className="text-[11px] font-mono text-blue-600 dark:text-blue-400">3. Fix Issues</div>
-            <div className="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate mt-0.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-mono text-teal-700 dark:text-teal-400 font-medium">
+                03. Fix Issues
+              </span>
+              <ArrowRight className="w-3 h-3 text-teal-600 dark:text-teal-400 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+            </div>
+            <div className="text-xs font-medium text-[#0B1722] dark:text-[#EFF6F8] truncate mt-0.5">
               Review &amp; approve diffs
             </div>
           </button>
           <button
             type="button"
             onClick={() => onNavigate('verification')}
-            className="text-left px-3 py-2 rounded-md bg-zinc-50 dark:bg-zinc-900/60 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer"
+            className="group text-left px-3 py-2.5 rounded-md border border-transparent hover:border-emerald-500/35 bg-[#F7FAFB] dark:bg-[#132333]/65 hover:bg-emerald-500/8 dark:hover:bg-emerald-400/10 transition-all duration-150 cursor-pointer"
           >
-            <div className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">4. Run Tests</div>
-            <div className="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate mt-0.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-medium">
+                04. Run Tests
+              </span>
+              <ArrowRight className="w-3 h-3 text-emerald-600 dark:text-emerald-400 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+            </div>
+            <div className="text-xs font-medium text-[#0B1722] dark:text-[#EFF6F8] truncate mt-0.5">
               Verify in sandbox
             </div>
           </button>
@@ -675,26 +709,26 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       </section>
 
       {/* Top Summary Strip + Attached 7-Day Authorization Findings Sparkline */}
-      <section className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] divide-y divide-zinc-200 dark:divide-zinc-800">
-        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 dark:divide-zinc-800">
+      <section className="rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] divide-y divide-[#D3E0E6] dark:divide-[#1D3244]">
+        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#D3E0E6] dark:divide-[#1D3244]">
           <div className="p-4 flex items-start justify-between gap-3">
             <div>
-              <div className="text-xs text-zinc-500 dark:text-zinc-400">Repositories</div>
-              <div className="mt-1 text-2xl font-display font-semibold tabular-nums text-zinc-950 dark:text-white">
+              <div className="text-xs text-[#5C7688] dark:text-[#89A4B8]">Repositories</div>
+              <div className="mt-1 text-2xl font-display font-semibold tabular-nums text-[#0B1722] dark:text-white">
                 {stats?.connectedRepositories ?? 0}
               </div>
-              <div className="mt-0.5 text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+              <div className="mt-0.5 text-[11px] font-mono tabular-nums text-[#5C7688] dark:text-[#89A4B8]">
                 {(stats?.indexedSourceLines ?? 0).toLocaleString()} LOC indexed
               </div>
             </div>
-            <div className="w-8 h-8 rounded-md bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700/70 flex items-center justify-center shrink-0">
-              <FolderGit2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            <div className="w-8 h-8 rounded-md bg-teal-500/10 border border-teal-500/25 flex items-center justify-center shrink-0">
+              <FolderGit2 className="w-4 h-4 text-teal-700 dark:text-teal-400" />
             </div>
           </div>
 
           <div className="p-4 flex items-start justify-between gap-3">
             <div>
-              <div className="text-xs text-zinc-500 dark:text-zinc-400">Confirmed Findings</div>
+              <div className="text-xs text-[#5C7688] dark:text-[#89A4B8]">Confirmed Findings</div>
               <div className="mt-1 text-2xl font-display font-semibold tabular-nums text-red-600 dark:text-red-400">
                 {stats?.confirmedFindings ?? 0}
               </div>
@@ -709,11 +743,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
           <div className="p-4 flex items-start justify-between gap-3">
             <div>
-              <div className="text-xs text-zinc-500 dark:text-zinc-400">Verification Pass Rate</div>
+              <div className="text-xs text-[#5C7688] dark:text-[#89A4B8]">Verification Pass Rate</div>
               <div className="mt-1 text-2xl font-display font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
                 {stats?.successfulVerificationRate ?? 0}%
               </div>
-              <div className="mt-0.5 text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+              <div className="mt-0.5 text-[11px] font-mono tabular-nums text-[#5C7688] dark:text-[#89A4B8]">
                 {stats?.approvedRepairs ?? 0} patches approved
               </div>
             </div>
@@ -724,16 +758,16 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
           <div className="p-4 flex items-start justify-between gap-3">
             <div>
-              <div className="text-xs text-zinc-500 dark:text-zinc-400">Blocked Actions</div>
-              <div className="mt-1 text-2xl font-display font-semibold tabular-nums text-zinc-950 dark:text-white">
+              <div className="text-xs text-[#5C7688] dark:text-[#89A4B8]">Blocked Actions</div>
+              <div className="mt-1 text-2xl font-display font-semibold tabular-nums text-[#0B1722] dark:text-white">
                 {stats?.unsafeActionsBlocked ?? 0}
               </div>
-              <div className="mt-0.5 text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+              <div className="mt-0.5 text-[11px] font-mono text-[#5C7688] dark:text-[#89A4B8]">
                 safety guard blocks
               </div>
             </div>
-            <div className="w-8 h-8 rounded-md bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700/70 flex items-center justify-center shrink-0">
-              <ShieldBan className="w-4 h-4 text-zinc-600 dark:text-zinc-300" />
+            <div className="w-8 h-8 rounded-md bg-[#EBF2F5] dark:bg-[#132333] border border-[#D3E0E6] dark:border-[#1D3244] flex items-center justify-center shrink-0">
+              <ShieldBan className="w-4 h-4 text-[#486274] dark:text-[#9BB3C4]" />
             </div>
           </div>
         </div>
@@ -748,7 +782,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     ? 'bg-emerald-500/10 border-emerald-500/20'
                     : hasTrendActivity
                     ? 'bg-amber-500/10 border-amber-500/20'
-                    : 'bg-zinc-100 dark:bg-zinc-800/80 border-zinc-200 dark:border-zinc-700/70'
+                    : 'bg-[#EBF2F5] dark:bg-[#132333] border-[#D3E0E6] dark:border-[#1D3244]'
                 }`}
               >
                 {postureImproving ? (
@@ -756,12 +790,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 ) : hasTrendActivity ? (
                   <TrendingUp className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                 ) : (
-                  <Activity className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+                  <Activity className="w-4 h-4 text-[#5C7688] dark:text-[#89A4B8]" />
                 )}
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                  <span className="text-xs font-semibold text-zinc-950 dark:text-white">
+                  <span className="text-xs font-semibold text-[#0B1722] dark:text-white">
                     Authorization Findings (7-Day Trend)
                   </span>
                   <HelpTip
@@ -782,7 +816,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 </div>
 
                 {hasTrendActivity ? (
-                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-600 dark:text-zinc-400">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#486274] dark:text-[#89A4B8]">
                     <span className="font-mono tabular-nums">
                       <span className="inline-block w-2 h-0.5 bg-red-600 dark:bg-red-400 align-middle mr-1.5" />
                       {latestPoint.openFindings} open
@@ -793,7 +827,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     </span>
                   </div>
                 ) : (
-                  <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[#5C7688] dark:text-[#89A4B8]">
                     <span>No audits recorded yet</span>
                     <span aria-hidden="true">·</span>
                     <button
@@ -802,7 +836,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                           ? onStartQuickInvestigation(repositories[0].id)
                           : onRunBenchmark()
                       }
-                      className="text-blue-600 dark:text-blue-400 hover:underline font-medium cursor-pointer"
+                      className="text-teal-700 dark:text-teal-400 hover:underline font-medium cursor-pointer"
                     >
                       Run Audit
                     </button>
@@ -815,28 +849,18 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <div className="lg:col-span-7 w-full min-w-0 h-16">
             <ResponsiveContainer width="100%" height={64} minWidth={0}>
               <AreaChart data={trendSeries} margin={{ top: 6, right: 8, left: 8, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="rastreaOpenFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#DC2626" stopOpacity={0.18} />
-                    <stop offset="100%" stopColor="#DC2626" stopOpacity={0.01} />
-                  </linearGradient>
-                  <linearGradient id="rastreaResolvedFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#16A34A" stopOpacity={0.2} />
-                    <stop offset="100%" stopColor="#16A34A" stopOpacity={0.01} />
-                  </linearGradient>
-                </defs>
                 <XAxis
                   dataKey="label"
                   axisLine={false}
                   tickLine={false}
                   interval={0}
                   height={16}
-                  tick={{ fontSize: 10, fill: '#71717a' }}
+                  tick={{ fontSize: 10, fill: '#64748B' }}
                 />
                 <YAxis hide domain={[0, (max: number) => Math.max(2, max + 1)]} />
                 <Tooltip
                   content={<FindingsTrendTooltip />}
-                  cursor={{ stroke: '#71717a', strokeWidth: 1, strokeDasharray: '3 3' }}
+                  cursor={{ stroke: '#64748B', strokeWidth: 1, strokeDasharray: '3 3' }}
                 />
                 <Area
                   type="monotone"
@@ -844,7 +868,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   name="Open"
                   stroke="#DC2626"
                   strokeWidth={1.75}
-                  fill="url(#rastreaOpenFill)"
+                  fill="#DC2626"
+                  fillOpacity={0.12}
                   dot={{ r: 2, fill: '#DC2626', strokeWidth: 0 }}
                   activeDot={{ r: 3.5, fill: '#DC2626' }}
                   isAnimationActive={false}
@@ -853,11 +878,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   type="monotone"
                   dataKey="resolvedFindings"
                   name="Verified"
-                  stroke="#16A34A"
+                  stroke="#10B981"
                   strokeWidth={1.75}
-                  fill="url(#rastreaResolvedFill)"
-                  dot={{ r: 2, fill: '#16A34A', strokeWidth: 0 }}
-                  activeDot={{ r: 3.5, fill: '#16A34A' }}
+                  fill="#10B981"
+                  fillOpacity={0.14}
+                  dot={{ r: 2, fill: '#10B981', strokeWidth: 0 }}
+                  activeDot={{ r: 3.5, fill: '#10B981' }}
                   isAnimationActive={false}
                 />
               </AreaChart>
@@ -870,11 +896,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <div className="xl:col-span-7 space-y-6">
           {/* Indexed Repositories Table */}
-          <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114]">
-            <div className="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-4">
+          <div className="rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] overflow-hidden">
+            <div className="px-4 py-3 border-b border-[#D3E0E6] dark:border-[#1D3244] flex items-center justify-between gap-4">
               <div className="flex items-center gap-2">
-                <FolderGit2 className="w-4 h-4 text-zinc-500" />
-                <h2 className="text-sm font-semibold text-zinc-950 dark:text-white">
+                <FolderGit2 className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                <h2 className="text-sm font-semibold text-[#0B1722] dark:text-white">
                   Indexed Repositories
                 </h2>
                 <HelpTip
@@ -884,7 +910,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </div>
               <button
                 onClick={() => onNavigate('repositories')}
-                className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                className="text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
               >
                 View All
               </button>
@@ -893,7 +919,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 bg-zinc-50/70 dark:bg-zinc-900/40">
+                  <tr className="border-b border-[#D3E0E6] dark:border-[#1D3244] text-[#5C7688] dark:text-[#89A4B8] bg-[#F7FAFB] dark:bg-[#132333]/65">
                     <th className="py-2.5 px-4 font-medium">Workspace</th>
                     <th className="py-2.5 px-3 font-medium text-right">Files</th>
                     <th className="py-2.5 px-3 font-medium text-right">LOC</th>
@@ -902,10 +928,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     <th className="py-2.5 px-4 font-medium text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                <tbody className="divide-y divide-[#D3E0E6] dark:divide-[#1D3244]">
                   {repositories.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-8 px-4 text-center text-zinc-500">
+                      <td colSpan={6} className="py-8 px-4 text-center text-[#5C7688]">
                         No repositories indexed yet.
                       </td>
                     </tr>
@@ -915,35 +941,35 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       return (
                         <tr
                           key={repo.id}
-                          className="hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors"
+                          className="hover:bg-[#F7FAFB] dark:hover:bg-[#132333]/50 transition-colors"
                         >
                           <td className="py-3 px-4">
                             <div className="flex items-start gap-2.5">
-                              <div className="w-7 h-7 rounded-md bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700/70 flex items-center justify-center shrink-0 mt-0.5">
+                              <div className="w-7 h-7 rounded-md bg-[#EBF2F5] dark:bg-[#132333] border border-[#D3E0E6] dark:border-[#1D3244] flex items-center justify-center shrink-0 mt-0.5">
                                 {repo.isSyntheticFixture ? (
-                                  <FlaskConical className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                                  <FlaskConical className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                                 ) : (
-                                  <FolderGit2 className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-300" />
+                                  <FolderGit2 className="w-3.5 h-3.5 text-[#486274] dark:text-[#9BB3C4]" />
                                 )}
                               </div>
                               <div className="min-w-0">
-                                <div className="font-medium text-zinc-950 dark:text-zinc-100 truncate">
+                                <div className="font-medium text-[#0B1722] dark:text-[#EFF6F8] truncate">
                                   {repo.name}
                                 </div>
-                                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 line-clamp-1">
+                                <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8] mt-0.5 line-clamp-1">
                                   {repo.isSyntheticFixture ? 'Executable fixture' : repo.sourceType}
                                   {repo.frameworks.length > 0 ? ` · ${repo.frameworks.join(', ')}` : ''}
                                 </div>
                               </div>
                             </div>
                           </td>
-                          <td className="py-3 px-3 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-400">
+                          <td className="py-3 px-3 text-right font-mono tabular-nums text-[#486274] dark:text-[#89A4B8]">
                             {repo.totalFiles}
                           </td>
-                          <td className="py-3 px-3 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-400">
+                          <td className="py-3 px-3 text-right font-mono tabular-nums text-[#486274] dark:text-[#89A4B8]">
                             {repo.relevantLines}
                           </td>
-                          <td className="py-3 px-3 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-400">
+                          <td className="py-3 px-3 text-right font-mono tabular-nums text-[#486274] dark:text-[#89A4B8]">
                             {repo.sieIndexedCount}
                           </td>
                           <td className="py-3 px-3 text-right font-mono tabular-nums">
@@ -951,7 +977,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                               className={
                                 count > 0
                                   ? 'text-red-600 dark:text-red-400 font-medium'
-                                  : 'text-zinc-500'
+                                  : 'text-[#5C7688]'
                               }
                             >
                               {count}
@@ -960,10 +986,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                           <td className="py-3 px-4 text-right">
                             <button
                               onClick={() => onStartQuickInvestigation(repo.id)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 transition-colors whitespace-nowrap cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border border-[#D3E0E6] dark:border-[#1D3244] hover:border-teal-600/40 hover:bg-teal-500/8 dark:hover:bg-teal-400/10 text-[#0B1722] dark:text-[#DCE9F0] transition-colors whitespace-nowrap cursor-pointer"
                             >
                               Audit
-                              <ArrowRight className="w-3 h-3" />
+                              <ArrowRight className="w-3 h-3 text-teal-700 dark:text-teal-400" />
                             </button>
                           </td>
                         </tr>
@@ -976,11 +1002,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
 
           {/* Findings by Severity Bar Chart */}
-          <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114]">
-            <div className="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+          <div className="rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] overflow-hidden">
+            <div className="px-4 py-3 border-b border-[#D3E0E6] dark:border-[#1D3244] flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-zinc-500" />
-                <h2 className="text-sm font-semibold text-zinc-950 dark:text-white">
+                <BarChart3 className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                <h2 className="text-sm font-semibold text-[#0B1722] dark:text-white">
                   Findings by Severity
                 </h2>
                 <HelpTip
@@ -989,12 +1015,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 />
               </div>
               <div className="flex items-center gap-3 text-xs">
-                <span className="font-mono tabular-nums text-[11px] text-zinc-500 dark:text-zinc-400">
+                <span className="font-mono tabular-nums text-[11px] text-[#5C7688] dark:text-[#89A4B8]">
                   {findings.length} total · {highPriorityOpenCount} critical/high open
                 </span>
                 <button
                   onClick={() => onNavigate('findings')}
-                  className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                  className="text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Inspect Queue
                 </button>
@@ -1003,7 +1029,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
             <div className="p-4">
               {findings.length === 0 && (
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C7688] dark:text-[#89A4B8]">
                   <span>Run an audit to populate severity counts.</span>
                   <button
                     onClick={() =>
@@ -1011,7 +1037,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         ? onStartQuickInvestigation(repositories[0].id)
                         : onRunBenchmark()
                     }
-                    className="text-blue-600 dark:text-blue-400 hover:underline font-medium whitespace-nowrap cursor-pointer"
+                    className="text-teal-700 dark:text-teal-400 hover:underline font-medium whitespace-nowrap cursor-pointer"
                   >
                     Run Audit
                   </button>
@@ -1026,25 +1052,25 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     <CartesianGrid
                       vertical={false}
                       strokeDasharray="3 3"
-                      stroke="rgba(113, 113, 122, 0.2)"
+                      stroke="rgba(100, 116, 139, 0.2)"
                     />
                     <XAxis
                       dataKey="severity"
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fontSize: 11, fill: '#71717a' }}
+                      tick={{ fontSize: 11, fill: '#64748B' }}
                     />
                     <YAxis
                       allowDecimals={false}
                       axisLine={false}
                       tickLine={false}
                       width={32}
-                      tick={{ fontSize: 11, fill: '#71717a' }}
+                      tick={{ fontSize: 11, fill: '#64748B' }}
                       domain={[0, (max: number) => Math.max(3, max + 1)]}
                     />
                     <Tooltip
                       content={<SeverityTooltip />}
-                      cursor={{ fill: 'rgba(113, 113, 122, 0.08)' }}
+                      cursor={{ fill: 'rgba(20, 184, 166, 0.08)' }}
                     />
                     <Bar
                       dataKey="count"
@@ -1061,18 +1087,18 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 dark:divide-zinc-800 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/30">
+            <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#D3E0E6] dark:divide-[#1D3244] border-t border-[#D3E0E6] dark:border-[#1D3244] bg-[#F7FAFB] dark:bg-[#132333]/50">
               {severityBuckets.map((bucket) => (
                 <div key={bucket.key} className="px-4 py-2.5 flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">
                       {bucket.severity}
                     </div>
                     <div className={`text-sm font-mono tabular-nums font-semibold ${bucket.textClass}`}>
                       {bucket.count}
                     </div>
                   </div>
-                  <span className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+                  <span className="text-[11px] font-mono tabular-nums text-[#5C7688] dark:text-[#89A4B8]">
                     {bucket.openCount} open
                   </span>
                 </div>
@@ -1082,40 +1108,42 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </div>
 
         {/* Cross-Layer Architecture Stage + Rules */}
-        <div className="xl:col-span-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] divide-y divide-zinc-200 dark:divide-zinc-800 overflow-hidden">
+        <div className="xl:col-span-5 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] divide-y divide-[#D3E0E6] dark:divide-[#1D3244] overflow-hidden">
           {/* Compact Isometric Architectural Visual Header */}
-          <div className="relative h-44 bg-[#0D1017] overflow-hidden">
-            {!blueprintError ? (
+          <div className="relative h-52 bg-[#060E16] overflow-hidden">
+            {!failedLayerImages[selectedLayer.id] ? (
               <img
-                src={layerBlueprintImg}
-                alt="Five-layer authorization architecture stack across UI, API, middleware, database RLS, and verification tests"
+                key={selectedLayer.id}
+                src={selectedLayer.image}
+                alt={selectedLayer.imageAlt}
                 referrerPolicy="no-referrer"
-                onError={() => setBlueprintError(true)}
-                className="w-full h-full object-cover object-center opacity-90"
+                onError={() =>
+                  setFailedLayerImages((prev) => ({ ...prev, [selectedLayer.id]: true }))
+                }
+                className="w-full h-full object-cover object-center opacity-95 transition-opacity duration-200"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center bg-zinc-900">
-                <Layers className="w-10 h-10 text-blue-500/40" />
+              <div className="w-full h-full flex items-center justify-center bg-[#08131E]">
+                <Layers className="w-10 h-10 text-teal-400/40" />
               </div>
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-[#09090B]/55 to-transparent" />
-            <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-3">
+            <div className="absolute inset-x-0 bottom-0 px-4 py-3 bg-[#060E16]/85 border-t border-white/10 backdrop-blur-xs flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-md bg-blue-600/20 border border-blue-400/30 flex items-center justify-center shrink-0">
-                  <SelectedLayerIcon className="w-4 h-4 text-blue-300" />
+                <div className="w-8 h-8 rounded-md bg-teal-500/20 border border-teal-400/35 flex items-center justify-center shrink-0">
+                  <SelectedLayerIcon className="w-4 h-4 text-teal-300" />
                 </div>
                 <div>
                   <div className="text-xs font-semibold text-white">
                     {selectedLayer.title}
                   </div>
-                  <div className="text-[11px] font-mono tabular-nums text-blue-300">
+                  <div className="text-[11px] font-mono tabular-nums text-teal-300">
                     {layerFindingCounts[selectedLayer.id] || 0} evidence hits mapped
                   </div>
                 </div>
               </div>
               <button
                 onClick={() => onNavigate('graph')}
-                className="inline-flex items-center gap-1 text-xs font-medium text-blue-300 hover:text-blue-200 whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-teal-300 hover:text-teal-200 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Open Topology
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -1125,12 +1153,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
           <div className="p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-zinc-950 dark:text-white">
+              <h2 className="text-sm font-semibold text-[#0B1722] dark:text-white">
                 Layer Coverage
               </h2>
             </div>
 
-            <div className="flex flex-wrap gap-1 p-1 rounded-md bg-zinc-100 dark:bg-zinc-900">
+            <div className="flex flex-wrap gap-1 p-1 rounded-md bg-[#EBF2F5] dark:bg-[#08111A]">
               {LAYERS.map((layer) => {
                 const LayerIcon = layer.icon;
                 const isSelected = layer.id === activeLayer;
@@ -1140,8 +1168,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     onClick={() => setActiveLayer(layer.id)}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isSelected
-                        ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white font-medium shadow-xs'
-                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                        ? 'bg-white dark:bg-[#132333] text-teal-800 dark:text-teal-200 font-medium shadow-xs'
+                        : 'text-[#486274] dark:text-[#89A4B8] hover:text-[#0B1722] dark:hover:text-[#EFF6F8]'
                     }`}
                   >
                     <LayerIcon className="w-3.5 h-3.5" />
@@ -1152,19 +1180,19 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
 
             <div className="space-y-2 pt-1">
-              <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              <p className="text-xs text-[#486274] dark:text-[#89A4B8] leading-relaxed">
                 {selectedLayer.detail}
               </p>
               <div className="space-y-1">
-                <div className="flex items-center justify-between text-[11px] font-mono text-zinc-500">
+                <div className="flex items-center justify-between text-[11px] font-mono text-[#5C7688] dark:text-[#7E99AD]">
                   <span>Layer Evidence Density</span>
                   <span className="tabular-nums">
                     {layerFindingCounts[selectedLayer.id] || 0} / {maxLayerHits} max
                   </span>
                 </div>
-                <div className="h-1.5 w-full rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+                <div className="h-1.5 w-full rounded-full bg-[#EBF2F5] dark:bg-[#132333] overflow-hidden">
                   <div
-                    className="h-full bg-blue-600 dark:bg-blue-500 transition-all duration-150"
+                    className="h-full bg-teal-600 dark:bg-teal-400 transition-all duration-150"
                     style={{
                       width: `${Math.min(
                         100,
@@ -1177,27 +1205,27 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
           </div>
 
-          <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
+          <div className="divide-y divide-[#D3E0E6] dark:divide-[#1D3244]">
             {ENFORCED_RULES.map((item) => {
               const RuleIcon = item.icon;
               return (
                 <button
                   key={item.title}
                   onClick={() => onNavigate(item.target)}
-                  className="w-full px-4 py-3 text-left flex items-start justify-between gap-3 hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors cursor-pointer"
+                  className="group w-full px-4 py-3 text-left flex items-start justify-between gap-3 hover:bg-[#F7FAFB] dark:hover:bg-[#132333]/55 transition-colors cursor-pointer"
                 >
                   <div className="flex items-start gap-2.5">
-                    <RuleIcon className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 mt-0.5 shrink-0" />
+                    <RuleIcon className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 mt-0.5 shrink-0" />
                     <div>
-                      <div className="text-xs font-medium text-zinc-950 dark:text-zinc-100">
+                      <div className="text-xs font-medium text-[#0B1722] dark:text-[#EFF6F8]">
                         {item.title}
                       </div>
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 leading-relaxed">
+                      <p className="text-xs text-[#5C7688] dark:text-[#89A4B8] mt-0.5 leading-relaxed">
                         {item.rule}
                       </p>
                     </div>
                   </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-zinc-400 mt-0.5 shrink-0" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[#6A8396] group-hover:text-teal-600 dark:group-hover:text-teal-400 group-hover:translate-x-0.5 transition-all mt-0.5 shrink-0" />
                 </button>
               );
             })}
@@ -1207,16 +1235,16 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
       {/* Bottom Split: Benchmark Results + Recent Audit Events */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <div className="xl:col-span-7 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] overflow-hidden">
-          <div className="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+        <div className="xl:col-span-7 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] overflow-hidden">
+          <div className="px-4 py-3 border-b border-[#D3E0E6] dark:border-[#1D3244] flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <h2 className="text-sm font-semibold text-zinc-950 dark:text-white">
+              <h2 className="text-sm font-semibold text-[#0B1722] dark:text-white">
                 Benchmark Suite
               </h2>
             </div>
             {latestBenchmark && (
-              <span className="text-[11px] font-mono tabular-nums text-zinc-500">
+              <span className="text-[11px] font-mono tabular-nums text-[#5C7688] dark:text-[#89A4B8]">
                 Last run {new Date(latestBenchmark.runAt).toLocaleString()}
               </span>
             )}
@@ -1224,56 +1252,56 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
           {!latestBenchmark ? (
             <div className="p-8 text-center space-y-3">
-              <div className="w-10 h-10 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 flex items-center justify-center mx-auto">
-                <Play className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <div className="w-10 h-10 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-[#F7FAFB] dark:bg-[#132333] flex items-center justify-center mx-auto">
+                <Play className="w-4 h-4 text-teal-700 dark:text-teal-400" />
               </div>
-              <p className="text-xs text-zinc-600 dark:text-zinc-400 max-w-md mx-auto">
+              <p className="text-xs text-[#486274] dark:text-[#89A4B8] max-w-md mx-auto">
                 Run the benchmark to measure detection accuracy and test pass rates.
               </p>
               <button
                 onClick={onRunBenchmark}
                 disabled={runningBenchmark}
-                className="px-4 py-2 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
+                className="px-4 py-2 text-xs font-medium rounded-md bg-teal-700 hover:bg-teal-800 text-white cursor-pointer transition-colors"
               >
                 {runningBenchmark ? 'Running...' : 'Run Benchmark'}
               </button>
             </div>
           ) : (
             <div>
-              <div className="grid grid-cols-3 sm:grid-cols-6 divide-x divide-y sm:divide-y-0 divide-zinc-200 dark:divide-zinc-800 border-b border-zinc-200 dark:border-zinc-800">
+              <div className="grid grid-cols-3 sm:grid-cols-6 divide-x divide-y sm:divide-y-0 divide-[#D3E0E6] dark:divide-[#1D3244] border-b border-[#D3E0E6] dark:border-[#1D3244]">
                 <div className="p-3">
-                  <div className="text-[11px] text-zinc-500">Precision</div>
-                  <div className="text-base font-mono tabular-nums font-semibold text-zinc-950 dark:text-white mt-0.5">
+                  <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">Precision</div>
+                  <div className="text-base font-mono tabular-nums font-semibold text-[#0B1722] dark:text-white mt-0.5">
                     {(latestBenchmark.precision * 100).toFixed(0)}%
                   </div>
                 </div>
                 <div className="p-3">
-                  <div className="text-[11px] text-zinc-500">Recall</div>
-                  <div className="text-base font-mono tabular-nums font-semibold text-zinc-950 dark:text-white mt-0.5">
+                  <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">Recall</div>
+                  <div className="text-base font-mono tabular-nums font-semibold text-[#0B1722] dark:text-white mt-0.5">
                     {(latestBenchmark.recall * 100).toFixed(0)}%
                   </div>
                 </div>
                 <div className="p-3">
-                  <div className="text-[11px] text-zinc-500">Evidence</div>
-                  <div className="text-base font-mono tabular-nums font-semibold text-zinc-950 dark:text-white mt-0.5">
+                  <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">Evidence</div>
+                  <div className="text-base font-mono tabular-nums font-semibold text-[#0B1722] dark:text-white mt-0.5">
                     {(latestBenchmark.evidenceAccuracy * 100).toFixed(0)}%
                   </div>
                 </div>
                 <div className="p-3">
-                  <div className="text-[11px] text-zinc-500">Repaired</div>
-                  <div className="text-base font-mono tabular-nums font-semibold text-zinc-950 dark:text-white mt-0.5">
+                  <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">Repaired</div>
+                  <div className="text-base font-mono tabular-nums font-semibold text-[#0B1722] dark:text-white mt-0.5">
                     {(latestBenchmark.repairSuccessRate * 100).toFixed(0)}%
                   </div>
                 </div>
                 <div className="p-3">
-                  <div className="text-[11px] text-zinc-500">Tests Pass</div>
+                  <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">Tests Pass</div>
                   <div className="text-base font-mono tabular-nums font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
                     {(latestBenchmark.regressionTestPassRate * 100).toFixed(0)}%
                   </div>
                 </div>
                 <div className="p-3">
-                  <div className="text-[11px] text-zinc-500">Duration</div>
-                  <div className="text-base font-mono tabular-nums font-semibold text-zinc-950 dark:text-white mt-0.5">
+                  <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">Duration</div>
+                  <div className="text-base font-mono tabular-nums font-semibold text-[#0B1722] dark:text-white mt-0.5">
                     {latestBenchmark.avgInvestigationMs}ms
                   </div>
                 </div>
@@ -1282,7 +1310,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 bg-zinc-50/70 dark:bg-zinc-900/40">
+                    <tr className="border-b border-[#D3E0E6] dark:border-[#1D3244] text-[#5C7688] dark:text-[#89A4B8] bg-[#F7FAFB] dark:bg-[#132333]/65">
                       <th className="py-2.5 px-4 font-medium">Fixture</th>
                       <th className="py-2.5 px-3 font-medium">Expected Class</th>
                       <th className="py-2.5 px-3 font-medium">Detected</th>
@@ -1291,13 +1319,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       <th className="py-2.5 px-4 font-medium text-right">Time</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                  <tbody className="divide-y divide-[#D3E0E6] dark:divide-[#1D3244]">
                     {latestBenchmark.details.map((row) => (
-                      <tr key={row.fixtureName}>
-                        <td className="py-2.5 px-4 font-medium text-zinc-950 dark:text-zinc-100">
+                      <tr key={row.fixtureName} className="hover:bg-[#F7FAFB] dark:hover:bg-[#132333]/40 transition-colors">
+                        <td className="py-2.5 px-4 font-medium text-[#0B1722] dark:text-[#EFF6F8]">
                           {row.fixtureName}
                         </td>
-                        <td className="py-2.5 px-3 font-mono text-zinc-600 dark:text-zinc-400">
+                        <td className="py-2.5 px-3 font-mono text-[#486274] dark:text-[#89A4B8]">
                           {row.expectedCategory}
                         </td>
                         <td className="py-2.5 px-3">
@@ -1315,7 +1343,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                           {row.repaired ? (
                             <span className="text-emerald-600 dark:text-emerald-400">Applied</span>
                           ) : (
-                            <span className="text-zinc-500">Skipped</span>
+                            <span className="text-[#5C7688]">Skipped</span>
                           )}
                         </td>
                         <td className="py-2.5 px-3">
@@ -1329,7 +1357,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                             </span>
                           )}
                         </td>
-                        <td className="py-2.5 px-4 text-right font-mono tabular-nums text-zinc-500">
+                        <td className="py-2.5 px-4 text-right font-mono tabular-nums text-[#5C7688] dark:text-[#89A4B8]">
                           {row.durationMs}ms
                         </td>
                       </tr>
@@ -1342,36 +1370,36 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </div>
 
         {/* Recent Audit Events + Runtime Summary */}
-        <div className="xl:col-span-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] overflow-hidden">
-          <div className="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
+        <div className="xl:col-span-5 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] overflow-hidden">
+          <div className="px-4 py-3 border-b border-[#D3E0E6] dark:border-[#1D3244] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Activity className="w-4 h-4 text-zinc-500" />
-              <h2 className="text-sm font-semibold text-zinc-950 dark:text-white">
+              <Activity className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+              <h2 className="text-sm font-semibold text-[#0B1722] dark:text-white">
                 Recent Audit Events
               </h2>
             </div>
             <button
               onClick={() => onNavigate('audit')}
-              className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+              className="text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
             >
               View All
             </button>
           </div>
 
-          <div className="divide-y divide-zinc-200 dark:divide-zinc-800 max-h-[340px] overflow-y-auto">
+          <div className="divide-y divide-[#D3E0E6] dark:divide-[#1D3244] max-h-[340px] overflow-y-auto">
             {recentLogs.length === 0 ? (
-              <div className="p-6 text-xs text-zinc-500 text-center">No audit events recorded yet.</div>
+              <div className="p-6 text-xs text-[#5C7688] text-center">No audit events recorded yet.</div>
             ) : (
               recentLogs.slice(0, 7).map((log) => (
-                <div key={log.id} className="px-4 py-3 text-xs space-y-1">
+                <div key={log.id} className="px-4 py-3 text-xs space-y-1 hover:bg-[#F7FAFB] dark:hover:bg-[#132333]/40 transition-colors">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 font-mono font-medium text-zinc-900 dark:text-zinc-100">
+                    <span className="inline-flex items-center gap-1.5 font-mono font-medium text-[#0B1722] dark:text-[#EFF6F8]">
                       {log.decision === 'blocked' ? (
                         <ShieldBan className="w-3.5 h-3.5 text-red-500 shrink-0" />
                       ) : log.decision === 'approved' ? (
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                       ) : (
-                        <Activity className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                        <Activity className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
                       )}
                       {log.actionType}
                     </span>
@@ -1383,14 +1411,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                           ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
                           : log.decision === 'rejected'
                           ? 'text-amber-600 dark:text-amber-400'
-                          : 'text-zinc-500'
+                          : 'text-[#5C7688] dark:text-[#89A4B8]'
                       }`}
                     >
                       {log.decision}
                     </span>
                   </div>
-                  <p className="text-zinc-600 dark:text-zinc-400 line-clamp-2 pl-5">{log.details}</p>
-                  <div className="text-[11px] font-mono tabular-nums text-zinc-500 pl-5">
+                  <p className="text-[#486274] dark:text-[#89A4B8] line-clamp-2 pl-5">{log.details}</p>
+                  <div className="text-[11px] font-mono tabular-nums text-[#6A8396] dark:text-[#6B879B] pl-5">
                     {log.actor} · {new Date(log.createdAt).toLocaleTimeString()}
                   </div>
                 </div>

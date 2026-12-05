@@ -43,14 +43,14 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({ logs, onRefresh })
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] flex items-center justify-center shrink-0 mt-0.5">
-            <ScrollText className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+          <div className="w-9 h-9 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] flex items-center justify-center shrink-0 mt-0.5">
+            <ScrollText className="w-4 h-4 text-teal-700 dark:text-teal-400" />
           </div>
           <div>
-            <h1 className="font-display text-xl font-semibold text-zinc-950 dark:text-white">
+            <h1 className="font-display text-xl font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
               Audit Logs
             </h1>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+            <p className="text-xs text-[#486274] dark:text-[#89A4B8] mt-0.5">
               Record of scans, approvals, tests, and blocked actions.
             </p>
           </div>
@@ -70,19 +70,19 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({ logs, onRefresh })
         </div>
       )}
 
-      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] overflow-hidden">
-        <div className="p-3 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap gap-2.5 items-center bg-zinc-50/70 dark:bg-zinc-900/40">
+      <div className="rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] overflow-hidden">
+        <div className="p-3 border-b border-[#D3E0E6] dark:border-[#1D3244] flex flex-wrap gap-2.5 items-center bg-[#F7FAFB] dark:bg-[#132333]/65">
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter actor, action, or details..."
-            className="px-3 py-1.5 text-xs rounded-md bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-950 dark:text-zinc-100 w-64 focus:outline-none focus:border-blue-500"
+            className="px-3 py-1.5 text-xs rounded-md bg-white dark:bg-[#08111A] border border-[#D3E0E6] dark:border-[#1D3244] text-[#0B1722] dark:text-[#EFF6F8] placeholder:text-[#6A8396] w-64 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
           />
           <select
             value={decisionFilter}
             onChange={(e) => setDecisionFilter(e.target.value)}
-            className="px-3 py-1.5 text-xs rounded-md bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-950 dark:text-zinc-100"
+            className="px-3 py-1.5 text-xs rounded-md bg-white dark:bg-[#08111A] border border-[#D3E0E6] dark:border-[#1D3244] text-[#0B1722] dark:text-[#EFF6F8] focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
           >
             <option value="all">All Decisions</option>
             <option value="allowed">Allowed</option>
@@ -95,7 +95,7 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({ logs, onRefresh })
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
+              <tr className="border-b border-[#D3E0E6] dark:border-[#1D3244] text-[#5C7688] dark:text-[#89A4B8]">
                 <th className="py-2.5 px-4 font-medium">Timestamp</th>
                 <th className="py-2.5 px-3 font-medium">Actor</th>
                 <th className="py-2.5 px-3 font-medium">Action</th>
@@ -103,23 +103,23 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({ logs, onRefresh })
                 <th className="py-2.5 px-4 font-medium">Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+            <tbody className="divide-y divide-[#D3E0E6] dark:divide-[#1D3244]">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-8 px-4 text-center text-zinc-500">
+                  <td colSpan={5} className="py-8 px-4 text-center text-[#5C7688] dark:text-[#89A4B8]">
                     No matching audit log entries.
                   </td>
                 </tr>
               ) : (
                 filtered.map((log) => (
-                  <tr key={log.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-900/40">
-                    <td className="py-2.5 px-4 font-mono tabular-nums text-zinc-500 whitespace-nowrap">
+                  <tr key={log.id} className="hover:bg-[#F7FAFB] dark:hover:bg-[#132333]/50 transition-colors">
+                    <td className="py-2.5 px-4 font-mono tabular-nums text-[#5C7688] dark:text-[#7E99AD] whitespace-nowrap">
                       {new Date(log.createdAt).toLocaleString()}
                     </td>
-                    <td className="py-2.5 px-3 font-medium text-zinc-900 dark:text-zinc-200 whitespace-nowrap">
+                    <td className="py-2.5 px-3 font-medium text-[#0B1722] dark:text-[#EFF6F8] whitespace-nowrap">
                       {log.actor}
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
+                    <td className="py-2.5 px-3 font-mono text-[#486274] dark:text-[#B9CBD6] whitespace-nowrap">
                       {log.actionType}
                     </td>
                     <td className="py-2.5 px-3 font-mono uppercase whitespace-nowrap">
@@ -131,7 +131,7 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({ logs, onRefresh })
                             ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
                             : log.decision === 'rejected'
                             ? 'text-amber-600 dark:text-amber-400'
-                            : 'text-zinc-500'
+                            : 'text-[#5C7688] dark:text-[#89A4B8]'
                         }`}
                       >
                         {log.decision === 'blocked' ? (
@@ -146,7 +146,7 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({ logs, onRefresh })
                         {log.decision}
                       </span>
                     </td>
-                    <td className="py-2.5 px-4 text-zinc-600 dark:text-zinc-400">{log.details}</td>
+                    <td className="py-2.5 px-4 text-[#486274] dark:text-[#89A4B8]">{log.details}</td>
                   </tr>
                 ))
               )}

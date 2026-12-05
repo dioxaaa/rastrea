@@ -104,12 +104,12 @@ export const FindingsView: React.FC<FindingsViewProps> = ({
   return (
     <div className="space-y-6">
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] flex items-center justify-center shrink-0 mt-0.5">
+        <div className="w-9 h-9 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] flex items-center justify-center shrink-0 mt-0.5">
           <ShieldAlert className="w-4 h-4 text-red-600 dark:text-red-400" />
         </div>
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="font-display text-xl font-semibold text-zinc-950 dark:text-white">
+            <h1 className="font-display text-xl font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
               Findings
             </h1>
             <HelpTip
@@ -117,7 +117,7 @@ export const FindingsView: React.FC<FindingsViewProps> = ({
               description="Lists every permission gap discovered in your code. Click a finding to read what went wrong, inspect the code evidence, and generate a safe repair plan."
             />
           </div>
-          <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+          <p className="text-xs text-[#486274] dark:text-[#89A4B8] mt-0.5">
             Review permission gaps and generate fixes.
           </p>
         </div>
@@ -130,18 +130,18 @@ export const FindingsView: React.FC<FindingsViewProps> = ({
       )}
 
       {/* Filter Strip */}
-      <div className="flex flex-wrap gap-2.5 items-center p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114]">
+      <div className="flex flex-wrap gap-2.5 items-center p-3 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824]">
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search findings..."
-          className="px-3 py-1.5 text-xs rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-950 dark:text-zinc-100 w-56 focus:outline-none focus:border-blue-500"
+          className="px-3 py-1.5 text-xs rounded-md bg-[#F7FAFB] dark:bg-[#08111A] border border-[#D3E0E6] dark:border-[#1D3244] text-[#0B1722] dark:text-[#EFF6F8] placeholder:text-[#6A8396] w-56 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
         />
         <select
           value={repoFilter}
           onChange={(e) => setRepoFilter(e.target.value)}
-          className="px-3 py-1.5 text-xs rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-950 dark:text-zinc-100"
+          className="px-3 py-1.5 text-xs rounded-md bg-[#F7FAFB] dark:bg-[#08111A] border border-[#D3E0E6] dark:border-[#1D3244] text-[#0B1722] dark:text-[#EFF6F8] focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
         >
           <option value="all">All Repositories</option>
           {repositories.map((r) => (
@@ -153,7 +153,7 @@ export const FindingsView: React.FC<FindingsViewProps> = ({
         <select
           value={severityFilter}
           onChange={(e) => setSeverityFilter(e.target.value)}
-          className="px-3 py-1.5 text-xs rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-950 dark:text-zinc-100"
+          className="px-3 py-1.5 text-xs rounded-md bg-[#F7FAFB] dark:bg-[#08111A] border border-[#D3E0E6] dark:border-[#1D3244] text-[#0B1722] dark:text-[#EFF6F8] focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
         >
           <option value="all">All Severities</option>
           <option value="critical">Critical</option>
@@ -164,7 +164,7 @@ export const FindingsView: React.FC<FindingsViewProps> = ({
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-1.5 text-xs rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-950 dark:text-zinc-100"
+          className="px-3 py-1.5 text-xs rounded-md bg-[#F7FAFB] dark:bg-[#08111A] border border-[#D3E0E6] dark:border-[#1D3244] text-[#0B1722] dark:text-[#EFF6F8] focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
         >
           <option value="all">All Statuses</option>
           <option value="confirmed">Confirmed</option>
@@ -176,22 +176,22 @@ export const FindingsView: React.FC<FindingsViewProps> = ({
       </div>
 
       {/* Master-Detail Split */}
-      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-zinc-200 dark:divide-zinc-800 overflow-hidden">
+      <div className="rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#D3E0E6] dark:divide-[#1D3244] overflow-hidden">
         <div className="lg:col-span-5 flex flex-col">
-          <div className="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 bg-zinc-50/70 dark:bg-zinc-900/40">
+          <div className="px-4 py-3 border-b border-[#D3E0E6] dark:border-[#1D3244] text-xs font-semibold text-[#0B1722] dark:text-[#EFF6F8] bg-[#F7FAFB] dark:bg-[#132333]/65">
             Findings ({filtered.length})
           </div>
           {filtered.length === 0 ? (
             <div className="p-8 text-center space-y-2.5">
-              <div className="w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 flex items-center justify-center mx-auto">
-                <ShieldAlert className="w-4 h-4 text-zinc-500" />
+              <div className="w-9 h-9 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-[#F7FAFB] dark:bg-[#132333] flex items-center justify-center mx-auto">
+                <ShieldAlert className="w-4 h-4 text-[#5C7688] dark:text-[#89A4B8]" />
               </div>
-              <div className="text-xs text-zinc-500">
+              <div className="text-xs text-[#5C7688] dark:text-[#89A4B8]">
                 No findings match your filters. Run an investigation to scan a repository.
               </div>
             </div>
           ) : (
-            <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
+            <div className="divide-y divide-[#D3E0E6] dark:divide-[#1D3244]">
               {filtered.map((f) => (
                 <button
                   key={f.id}
@@ -201,8 +201,8 @@ export const FindingsView: React.FC<FindingsViewProps> = ({
                   }}
                   className={`w-full text-left px-4 py-3.5 transition-colors cursor-pointer ${
                     selected?.id === f.id
-                      ? 'bg-blue-50/80 dark:bg-blue-500/10'
-                      : 'hover:bg-zinc-50 dark:hover:bg-zinc-900/50'
+                      ? 'bg-teal-500/10 dark:bg-teal-400/10 border-l-2 border-l-teal-700 dark:border-l-teal-400'
+                      : 'hover:bg-[#F7FAFB] dark:hover:bg-[#132333]/50'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
@@ -212,7 +212,7 @@ export const FindingsView: React.FC<FindingsViewProps> = ({
                           ? 'text-red-600 dark:text-red-400 font-semibold'
                           : f.severity === 'high'
                           ? 'text-amber-600 dark:text-amber-400 font-semibold'
-                          : 'text-zinc-500'
+                          : 'text-[#5C7688] dark:text-[#89A4B8]'
                       }`}
                     >
                       {f.severity === 'critical' || f.severity === 'high' ? (
@@ -228,16 +228,16 @@ export const FindingsView: React.FC<FindingsViewProps> = ({
                           ? 'text-emerald-600 dark:text-emerald-400'
                           : f.status === 'verification_failed'
                           ? 'text-red-600 dark:text-red-400'
-                          : 'text-zinc-500'
+                          : 'text-[#5C7688] dark:text-[#89A4B8]'
                       }
                     >
                       {f.status}
                     </span>
                   </div>
-                  <div className="mt-1 text-xs font-semibold text-zinc-950 dark:text-zinc-100">
+                  <div className="mt-1 text-xs font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
                     {f.title}
                   </div>
-                  <div className="mt-1 text-[11px] font-mono tabular-nums text-zinc-500">
+                  <div className="mt-1 text-[11px] font-mono tabular-nums text-[#5C7688] dark:text-[#7E99AD]">
                     {repoName(f.repositoryId)} · Confidence {(f.confidence * 100).toFixed(0)}%
                   </div>
                 </button>
@@ -249,7 +249,7 @@ export const FindingsView: React.FC<FindingsViewProps> = ({
         <div className="lg:col-span-7 p-5">
           {selected ? (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-zinc-800">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-[#D3E0E6] dark:border-[#1D3244]">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 text-xs font-mono">
                     {selected.isHypothesis ? (
@@ -265,10 +265,10 @@ export const FindingsView: React.FC<FindingsViewProps> = ({
                         <ShieldAlert className="w-3.5 h-3.5" /> Confirmed {selected.severity}
                       </span>
                     )}
-                    <span className="text-zinc-400">·</span>
-                    <span className="text-zinc-500">{selected.ruleId}</span>
+                    <span className="text-[#89A4B8] dark:text-[#5C7688]">·</span>
+                    <span className="text-[#5C7688] dark:text-[#89A4B8]">{selected.ruleId}</span>
                   </div>
-                  <h2 className="font-display text-base font-semibold text-zinc-950 dark:text-white">
+                  <h2 className="font-display text-base font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
                     {selected.title}
                   </h2>
                 </div>
@@ -278,7 +278,7 @@ export const FindingsView: React.FC<FindingsViewProps> = ({
                   <button
                     onClick={() => handleGenerateRepair(selected.id)}
                     disabled={generating}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                   >
                     <Wrench className="w-3.5 h-3.5" />
                     {generating ? 'Generating...' : 'Generate Repair Patch'}
@@ -288,39 +288,39 @@ export const FindingsView: React.FC<FindingsViewProps> = ({
 
               <div className="space-y-4 text-xs">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 font-semibold text-zinc-900 dark:text-zinc-100">
-                    <AlertCircle className="w-3.5 h-3.5 text-zinc-500" />
+                  <div className="inline-flex items-center gap-1.5 font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
+                    <AlertCircle className="w-3.5 h-3.5 text-[#5C7688] dark:text-[#89A4B8]" />
                     Root Cause
                   </div>
-                  <p className="mt-1 text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                  <p className="mt-1 text-[#486274] dark:text-[#B9CBD6] leading-relaxed">
                     {selected.rootCause}
                   </p>
                 </div>
                 <div>
-                  <div className="inline-flex items-center gap-1.5 font-semibold text-zinc-900 dark:text-zinc-100">
-                    <GitBranch className="w-3.5 h-3.5 text-zinc-500" />
+                  <div className="inline-flex items-center gap-1.5 font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
+                    <GitBranch className="w-3.5 h-3.5 text-[#5C7688] dark:text-[#89A4B8]" />
                     Cross-Layer Explanation
                   </div>
-                  <p className="mt-1 text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                  <p className="mt-1 text-[#486274] dark:text-[#B9CBD6] leading-relaxed">
                     {selected.explanation}
                   </p>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 border-t border-zinc-200 dark:border-zinc-800 pt-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 border-t border-[#D3E0E6] dark:border-[#1D3244] pt-4">
                   <div>
-                    <div className="inline-flex items-center gap-1.5 font-semibold text-zinc-900 dark:text-zinc-100">
+                    <div className="inline-flex items-center gap-1.5 font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
                       <ShieldAlert className="w-3.5 h-3.5 text-red-500" />
                       Potential Impact
                     </div>
-                    <p className="mt-1 text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                    <p className="mt-1 text-[#486274] dark:text-[#89A4B8] leading-relaxed">
                       {selected.potentialImpact}
                     </p>
                   </div>
                   <div>
-                    <div className="inline-flex items-center gap-1.5 font-semibold text-zinc-900 dark:text-zinc-100">
-                      <Lightbulb className="w-3.5 h-3.5 text-blue-500" />
+                    <div className="inline-flex items-center gap-1.5 font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
+                      <Lightbulb className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                       Recommended Remediation
                     </div>
-                    <p className="mt-1 text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                    <p className="mt-1 text-[#486274] dark:text-[#89A4B8] leading-relaxed">
                       {selected.recommendedRemediation}
                     </p>
                   </div>
@@ -328,9 +328,9 @@ export const FindingsView: React.FC<FindingsViewProps> = ({
               </div>
 
               {/* Code Evidence */}
-              <div className="border-t border-zinc-200 dark:border-zinc-800 pt-4 space-y-3">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                  <FileCode2 className="w-3.5 h-3.5 text-zinc-500" />
+              <div className="border-t border-[#D3E0E6] dark:border-[#1D3244] pt-4 space-y-3">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
+                  <FileCode2 className="w-3.5 h-3.5 text-[#5C7688] dark:text-[#89A4B8]" />
                   Supporting Code Evidence ({selected.evidence?.length || 0})
                 </div>
                 {(selected.evidence || []).map((ev) => {
@@ -338,20 +338,20 @@ export const FindingsView: React.FC<FindingsViewProps> = ({
                   return (
                     <div
                       key={ev.id}
-                      className="rounded-md overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950"
+                      className="rounded-md overflow-hidden border border-[#D3E0E6] dark:border-[#1D3244] bg-[#F7FAFB] dark:bg-[#08111A]"
                     >
-                      <div className="px-3.5 py-2 bg-zinc-100/70 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
-                        <span className="inline-flex items-center gap-1.5 text-blue-600 dark:text-blue-400">
+                      <div className="px-3.5 py-2 bg-[#EBF2F5] dark:bg-[#132333] border-b border-[#D3E0E6] dark:border-[#1D3244] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                        <span className="inline-flex items-center gap-1.5 text-teal-700 dark:text-teal-400">
                           <LayerIcon className="w-3.5 h-3.5 shrink-0" />
                           {ev.filePath}:{ev.startLine}-{ev.endLine} ({ev.symbolName})
                         </span>
-                        <span className="text-zinc-500">
+                        <span className="text-[#5C7688] dark:text-[#89A4B8]">
                           {ev.layer} · {ev.retrievalSource} · {(ev.confidence * 100).toFixed(0)}%
                         </span>
                       </div>
                       <div className="p-3.5 space-y-2">
-                        <p className="text-xs text-zinc-600 dark:text-zinc-400">{ev.explanation}</p>
-                        <pre className="p-3 rounded-md bg-[#0D1017] text-xs leading-5 font-mono overflow-x-auto text-zinc-200">
+                        <p className="text-xs text-[#486274] dark:text-[#89A4B8]">{ev.explanation}</p>
+                        <pre className="p-3 rounded-md bg-[#060E16] border border-[#1D3244] text-xs leading-5 font-mono overflow-x-auto text-[#DCE9F0]">
                           {ev.snippet}
                         </pre>
                       </div>
@@ -362,10 +362,10 @@ export const FindingsView: React.FC<FindingsViewProps> = ({
             </div>
           ) : (
             <div className="py-12 text-center space-y-2.5">
-              <div className="w-10 h-10 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 flex items-center justify-center mx-auto">
-                <ShieldAlert className="w-4 h-4 text-zinc-500" />
+              <div className="w-10 h-10 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-[#F7FAFB] dark:bg-[#132333] flex items-center justify-center mx-auto">
+                <ShieldAlert className="w-4 h-4 text-[#5C7688] dark:text-[#89A4B8]" />
               </div>
-              <div className="text-xs text-zinc-500">
+              <div className="text-xs text-[#5C7688] dark:text-[#89A4B8]">
                 Select a finding from the list to inspect evidence and remediation.
               </div>
             </div>

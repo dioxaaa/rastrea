@@ -96,14 +96,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   return (
     <div className="space-y-6">
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] flex items-center justify-center shrink-0 mt-0.5">
-          <SlidersHorizontal className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+        <div className="w-9 h-9 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] flex items-center justify-center shrink-0 mt-0.5">
+          <SlidersHorizontal className="w-4 h-4 text-teal-700 dark:text-teal-400" />
         </div>
         <div>
-          <h1 className="font-display text-xl font-semibold text-zinc-950 dark:text-white">
+          <h1 className="font-display text-xl font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
             Settings &amp; Runtime
           </h1>
-          <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+          <p className="text-xs text-[#486274] dark:text-[#89A4B8] mt-0.5">
             Runtime health, offline cache, and safety rules.
           </p>
         </div>
@@ -111,33 +111,33 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Runtime & SIE */}
-        <div className="lg:col-span-7 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] divide-y divide-zinc-200 dark:divide-zinc-800">
+        <div className="lg:col-span-7 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] divide-y divide-[#D3E0E6] dark:divide-[#1D3244]">
           <div className="p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-md bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700/70 flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-md bg-[#F7FAFB] dark:bg-[#132333] border border-[#D3E0E6] dark:border-[#1D3244] flex items-center justify-center shrink-0">
                 {theme === 'dark' ? (
-                  <Moon className="w-4 h-4 text-blue-400" />
+                  <Moon className="w-4 h-4 text-teal-400" />
                 ) : (
                   <Sun className="w-4 h-4 text-amber-500" />
                 )}
               </div>
               <div>
-                <h2 className="text-sm font-semibold text-zinc-950 dark:text-white">
+                <h2 className="text-sm font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
                   Appearance
                 </h2>
-                <p className="text-xs text-zinc-500 mt-0.5">
+                <p className="text-xs text-[#5C7688] dark:text-[#89A4B8] mt-0.5">
                   Switch dark or light theme.
                 </p>
               </div>
             </div>
             <button
               onClick={onToggleTheme}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border border-[#D3E0E6] dark:border-[#1D3244] bg-[#F7FAFB] dark:bg-[#132333] hover:bg-[#EBF2F5] dark:hover:bg-[#192D42] text-[#0B1722] dark:text-[#EFF6F8] cursor-pointer whitespace-nowrap transition-colors"
             >
               {theme === 'dark' ? (
                 <Sun className="w-3.5 h-3.5 text-amber-500" />
               ) : (
-                <Moon className="w-3.5 h-3.5 text-zinc-700" />
+                <Moon className="w-3.5 h-3.5 text-[#0B1722]" />
               )}
               {theme === 'dark' ? 'Switch to Light' : 'Switch to Dark'}
             </button>
@@ -146,8 +146,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div className="p-4 space-y-4 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Cpu className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                <h3 className="text-sm font-semibold text-zinc-950 dark:text-white">
+                <Cpu className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                <h3 className="text-sm font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
                   Python &amp; Superlinked SIE
                 </h3>
               </div>
@@ -155,7 +155,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <button
                   onClick={handleSyncAllSie}
                   disabled={syncing || checking || !isOnline}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white cursor-pointer whitespace-nowrap transition-colors"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
                   {syncing ? 'Syncing...' : 'Sync SIE Vectors'}
@@ -163,7 +163,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <button
                   onClick={handleCheckSie}
                   disabled={checking || syncing || !isOnline}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-50 text-zinc-800 dark:text-zinc-200 cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-[#D3E0E6] dark:border-[#1D3244] hover:bg-[#F7FAFB] dark:hover:bg-[#132333] disabled:opacity-50 text-[#0B1722] dark:text-[#EFF6F8] cursor-pointer whitespace-nowrap transition-colors"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${checking ? 'animate-spin' : ''}`} />
                   Test Connection
@@ -171,41 +171,41 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 font-mono text-[11px]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-md bg-[#F7FAFB] dark:bg-[#08111A] border border-[#D3E0E6] dark:border-[#1D3244] font-mono text-[11px]">
               <div className="sm:col-span-2">
-                <span className="text-zinc-500">Backend Runtime:</span>{' '}
-                <span className="text-zinc-900 dark:text-zinc-200">
+                <span className="text-[#5C7688] dark:text-[#89A4B8]">Backend Runtime:</span>{' '}
+                <span className="text-[#0B1722] dark:text-[#EFF6F8]">
                   {backendRuntime || 'Python 3.11 (ThreadingHTTPServer + sqlite3)'}
                 </span>
               </div>
               <div>
-                <span className="text-zinc-500">Endpoint:</span>{' '}
-                <span className="text-zinc-800 dark:text-zinc-200">{currentSie?.baseUrl}</span>
+                <span className="text-[#5C7688] dark:text-[#89A4B8]">Endpoint:</span>{' '}
+                <span className="text-[#0B1722] dark:text-[#DCE9F0]">{currentSie?.baseUrl}</span>
               </div>
               <div>
-                <span className="text-zinc-500">Mode:</span>{' '}
+                <span className="text-[#5C7688] dark:text-[#89A4B8]">Mode:</span>{' '}
                 <span className={currentSie?.mode === 'live_sie' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}>
                   {currentSie?.mode}
                 </span>
               </div>
               <div>
-                <span className="text-zinc-500">Encode Model:</span>{' '}
-                <span className="text-zinc-800 dark:text-zinc-200">{currentSie?.encodeModel}</span>
+                <span className="text-[#5C7688] dark:text-[#89A4B8]">Encode Model:</span>{' '}
+                <span className="text-[#0B1722] dark:text-[#DCE9F0]">{currentSie?.encodeModel}</span>
               </div>
               <div>
-                <span className="text-zinc-500">Score Model:</span>{' '}
-                <span className="text-zinc-800 dark:text-zinc-200">{currentSie?.scoreModel}</span>
+                <span className="text-[#5C7688] dark:text-[#89A4B8]">Score Model:</span>{' '}
+                <span className="text-[#0B1722] dark:text-[#DCE9F0]">{currentSie?.scoreModel}</span>
               </div>
               {currentSie?.vectorStats && (
                 <>
                   <div>
-                    <span className="text-zinc-500">Live Vectors:</span>{' '}
+                    <span className="text-[#5C7688] dark:text-[#89A4B8]">Live Vectors:</span>{' '}
                     <span className="tabular-nums text-emerald-600 dark:text-emerald-400">
                       {currentSie.vectorStats.liveSieVectors}
                     </span>
                   </div>
                   <div>
-                    <span className="text-zinc-500">Local Vectors:</span>{' '}
+                    <span className="text-[#5C7688] dark:text-[#89A4B8]">Local Vectors:</span>{' '}
                     <span className="tabular-nums text-amber-600 dark:text-amber-400">
                       {currentSie.vectorStats.fallbackVectors}
                     </span>
@@ -213,14 +213,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 </>
               )}
               <div className="sm:col-span-2">
-                <span className="text-zinc-500">Orchestration:</span>{' '}
-                <span className="text-zinc-900 dark:text-zinc-200">
+                <span className="text-[#5C7688] dark:text-[#89A4B8]">Orchestration:</span>{' '}
+                <span className="text-[#0B1722] dark:text-[#EFF6F8]">
                   Superlinked SIE Multi-Layer Cross-Encoder + AST/SQL Analyzer
                 </span>
               </div>
               <div className="sm:col-span-2">
-                <span className="text-zinc-500">SIE_API_KEY:</span>{' '}
-                <span className="text-zinc-800 dark:text-zinc-200">
+                <span className="text-[#5C7688] dark:text-[#89A4B8]">SIE_API_KEY:</span>{' '}
+                <span className="text-[#0B1722] dark:text-[#DCE9F0]">
                   {currentSie?.configured
                     ? currentSie?.reachable
                       ? 'Configured and verified against Superlinked SIE'
@@ -234,7 +234,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 </div>
               )}
               {syncMessage && (
-                <div className="sm:col-span-2 text-blue-600 dark:text-blue-400 break-words">
+                <div className="sm:col-span-2 text-teal-700 dark:text-teal-400 break-words">
                   {syncMessage}
                 </div>
               )}
@@ -243,28 +243,27 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
 
         {/* Offline & Local Export */}
-        <div className="lg:col-span-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] divide-y divide-zinc-200 dark:divide-zinc-800 overflow-hidden">
-          <div className="relative h-28 bg-[#0D1017] overflow-hidden">
+        <div className="lg:col-span-5 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] divide-y divide-[#D3E0E6] dark:divide-[#1D3244] overflow-hidden">
+          <div className="relative h-28 bg-[#060E16] overflow-hidden">
             {!imgError ? (
               <img
                 src={sandboxVaultImg}
                 alt="Local offline storage and isolated execution unit"
                 referrerPolicy="no-referrer"
                 onError={() => setImgError(true)}
-                className="w-full h-full object-cover object-center opacity-85"
+                className="w-full h-full object-cover object-center opacity-80"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center bg-zinc-900">
-                <HardDriveDownload className="w-8 h-8 text-blue-500/40" />
+              <div className="w-full h-full flex items-center justify-center bg-[#0D1824]">
+                <HardDriveDownload className="w-8 h-8 text-teal-400/40" />
               </div>
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#09090B]/95 via-[#09090B]/55 to-transparent" />
-            <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-3">
+            <div className="absolute inset-x-0 bottom-0 px-4 py-2.5 bg-[#060E16]/85 border-t border-white/10 backdrop-blur-xs flex items-end justify-between gap-3">
               <div>
                 <div className="text-xs font-semibold text-white">
                   Offline Cache &amp; Export
                 </div>
-                <div className="text-[11px] text-zinc-300">
+                <div className="text-[11px] text-[#B9CBD6]">
                   Local snapshot backup and PWA install
                 </div>
               </div>
@@ -274,9 +273,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 divide-x divide-zinc-200 dark:divide-zinc-800 font-mono text-xs">
+          <div className="grid grid-cols-3 divide-x divide-[#D3E0E6] dark:divide-[#1D3244] font-mono text-xs">
             <div className="p-3.5">
-              <div className="text-[11px] text-zinc-500">Network</div>
+              <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">Network</div>
               <div
                 className={`inline-flex items-center gap-1 mt-0.5 font-medium ${
                   isOnline
@@ -289,14 +288,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </div>
             </div>
             <div className="p-3.5">
-              <div className="text-[11px] text-zinc-500">Cached Repos</div>
-              <div className="text-zinc-950 dark:text-zinc-100 tabular-nums mt-0.5">
+              <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">Cached Repos</div>
+              <div className="text-[#0B1722] dark:text-[#EFF6F8] tabular-nums mt-0.5">
                 {cacheStats.cachedRepos} ({Math.round(cacheStats.bytes / 1024)} KB)
               </div>
             </div>
             <div className="p-3.5">
-              <div className="text-[11px] text-zinc-500">Findings</div>
-              <div className="text-zinc-950 dark:text-zinc-100 tabular-nums mt-0.5">
+              <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">Findings</div>
+              <div className="text-[#0B1722] dark:text-[#EFF6F8] tabular-nums mt-0.5">
                 {cacheStats.cachedFindings}
               </div>
             </div>
@@ -307,14 +306,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <button
                 onClick={handleDownloadSnapshot}
                 disabled={exporting}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-teal-700 hover:bg-teal-800 disabled:opacity-50 text-white cursor-pointer transition-colors"
               >
                 <HardDriveDownload className="w-3.5 h-3.5" />
                 {exporting ? 'Exporting...' : 'Export Snapshot (.json)'}
               </button>
               <button
                 onClick={handleClearCache}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border border-[#D3E0E6] dark:border-[#1D3244] hover:bg-[#F7FAFB] dark:hover:bg-[#132333] text-[#486274] dark:text-[#DCE9F0] cursor-pointer transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Clear Cache
@@ -322,11 +321,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
 
             <div className="space-y-2 text-xs">
-              <div className="flex items-center gap-1.5 font-medium text-zinc-900 dark:text-zinc-100">
-                <Terminal className="w-3.5 h-3.5 text-zinc-500" />
+              <div className="flex items-center gap-1.5 font-medium text-[#0B1722] dark:text-[#EFF6F8]">
+                <Terminal className="w-3.5 h-3.5 text-[#5C7688] dark:text-[#89A4B8]" />
                 Run Locally
               </div>
-              <pre className="p-3 rounded-md bg-[#0D1017] border border-zinc-800 font-mono text-xs leading-5 text-zinc-200 overflow-x-auto">
+              <pre className="p-3 rounded-md bg-[#060E16] border border-[#1D3244] font-mono text-xs leading-5 text-[#DCE9F0] overflow-x-auto">
 {`pnpm run build
 python3 -m python_backend.server --port 3000
 # or run ./run-local.sh`}
@@ -337,20 +336,20 @@ python3 -m python_backend.server --port 3000
       </div>
 
       {/* Permission Boundaries */}
-      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] overflow-hidden">
-        <div className="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-          <h2 className="text-sm font-semibold text-zinc-950 dark:text-white">
+      <div className="rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#D3E0E6] dark:border-[#1D3244] bg-[#F7FAFB] dark:bg-[#132333]/65 flex items-center gap-2">
+          <ShieldCheck className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+          <h2 className="text-sm font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
             Permission Boundaries
           </h2>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-zinc-200 dark:divide-zinc-800 text-xs">
+        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#D3E0E6] dark:divide-[#1D3244] text-xs">
           <div className="p-4 space-y-1.5">
             <div className="inline-flex items-center gap-1.5 font-semibold text-emerald-600 dark:text-emerald-400">
               <CheckCircle2 className="w-3.5 h-3.5" />
               Allowed Automatically
             </div>
-            <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            <p className="text-[#486274] dark:text-[#89A4B8] leading-relaxed">
               Repository indexing, read-only code and SIE semantic search, AST/SQL inspection, graph construction, finding detection, and diff generation.
             </p>
           </div>
@@ -359,7 +358,7 @@ python3 -m python_backend.server --port 3000
               <ShieldCheck className="w-3.5 h-3.5" />
               Requires Human Approval
             </div>
-            <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            <p className="text-[#486274] dark:text-[#89A4B8] leading-relaxed">
               Applying code patches, writing regression tests, modifying DB migrations, and executing repository test suites inside isolated workspaces.
             </p>
           </div>
@@ -368,7 +367,7 @@ python3 -m python_backend.server --port 3000
               <ShieldBan className="w-3.5 h-3.5" />
               Always Blocked
             </div>
-            <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            <p className="text-[#486274] dark:text-[#89A4B8] leading-relaxed">
               Deleting repositories, exposing credentials or secrets, executing arbitrary shell commands, modifying live environments, or pushing branches.
             </p>
           </div>

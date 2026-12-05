@@ -336,10 +336,10 @@ export default function App() {
 
   const renderNavContent = () => (
     <div className="flex flex-col h-full">
-      <div className="h-14 px-4 flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 shrink-0">
+      <div className="h-14 px-3.5 flex items-center justify-between border-b border-[#1D3244] bg-[#08131E] shrink-0">
         <button
           onClick={() => navigateTo('overview')}
-          className="flex items-center justify-center bg-transparent cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-sm"
+          className="flex items-center justify-center bg-transparent cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 rounded-sm"
           title="RASTREA"
         >
           <span className="w-[164px] h-[44px] flex items-center justify-center overflow-hidden">
@@ -349,10 +349,10 @@ export default function App() {
                 alt="RASTREA"
                 referrerPolicy="no-referrer"
                 onError={() => setLogoError(true)}
-                className="w-[184px] max-w-none h-auto shrink-0 select-none brightness-[0.82] contrast-125 dark:brightness-100 dark:contrast-100"
+                className="w-[184px] max-w-none h-auto shrink-0 select-none"
               />
             ) : (
-              <span className="font-display font-bold tracking-wider text-sm text-zinc-950 dark:text-white whitespace-nowrap">
+              <span className="font-display font-bold tracking-wider text-sm text-[#EFF6F8] whitespace-nowrap">
                 RASTREA
               </span>
             )}
@@ -361,7 +361,7 @@ export default function App() {
         <button
           onClick={() => setMobileMenuOpen(false)}
           aria-label="Close navigation"
-          className="lg:hidden p-1.5 rounded-md text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+          className="lg:hidden p-1.5 rounded-md text-[#89A4B8] hover:text-white cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -370,14 +370,14 @@ export default function App() {
       <nav aria-label="Primary navigation" className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
         {NAV_GROUPS.map((group) => (
           <div key={group.label} className="space-y-1">
-            <div className="px-2.5 pb-1 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+            <div className="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wider text-[#6A8396] dark:text-[#6B879B]">
               {group.label}
             </div>
             {group.items.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.key;
               let count: number | null = null;
-              let countTone = 'text-zinc-500 dark:text-zinc-400';
+              let countTone = 'text-[#5C7688] dark:text-[#7E99AD]';
 
               if (item.key === 'repositories' && repositories.length > 0) {
                 count = repositories.length;
@@ -392,16 +392,22 @@ export default function App() {
                 <button
                   key={item.key}
                   onClick={() => navigateTo(item.key)}
-                  className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 text-[13px] rounded-md transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                  className={`relative w-full flex items-center justify-between gap-2.5 px-2.5 py-2 text-[13px] rounded-md transition-all duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 ${
                     isActive
-                      ? 'bg-zinc-100 dark:bg-zinc-800/90 text-zinc-950 dark:text-white font-medium'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100/70 dark:hover:bg-zinc-800/40'
+                      ? 'bg-teal-500/10 dark:bg-teal-400/12 text-teal-900 dark:text-teal-200 font-medium'
+                      : 'text-[#486274] dark:text-[#89A4B8] hover:text-[#0B1722] dark:hover:text-[#EFF6F8] hover:bg-[#EBF2F5] dark:hover:bg-[#132333]'
                   }`}
                 >
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-teal-700 dark:bg-teal-400"
+                    />
+                  )}
                   <span className="flex items-center gap-2.5 min-w-0">
                     <Icon
-                      className={`w-4 h-4 shrink-0 ${
-                        isActive ? 'text-blue-600 dark:text-blue-400' : 'text-zinc-400 dark:text-zinc-500'
+                      className={`w-4 h-4 shrink-0 transition-colors ${
+                        isActive ? 'text-teal-700 dark:text-teal-300' : 'text-[#6A8396] dark:text-[#6B879B]'
                       }`}
                     />
                     <span className="truncate">{item.label}</span>
@@ -418,21 +424,21 @@ export default function App() {
         ))}
       </nav>
 
-      <div className="p-3 border-t border-zinc-200 dark:border-zinc-800 space-y-2 shrink-0">
+      <div className="p-3 border-t border-[#D3E0E6] dark:border-[#1D3244] space-y-2 shrink-0">
         <div className="flex items-center gap-2">
           <button
             onClick={toggleTheme}
             aria-label="Toggle color theme"
-            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 cursor-pointer transition-colors whitespace-nowrap"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md border border-[#D3E0E6] dark:border-[#1D3244] bg-[#F7FAFB] dark:bg-[#132333] hover:bg-[#EBF2F5] dark:hover:bg-[#192E42] text-[#0B1722] dark:text-[#DCE9F0] cursor-pointer transition-colors whitespace-nowrap"
           >
             {theme === 'dark' ? (
               <>
-                <Sun className="w-3.5 h-3.5 text-amber-500" />
+                <Sun className="w-3.5 h-3.5 text-amber-400" />
                 <span>Light Mode</span>
               </>
             ) : (
               <>
-                <Moon className="w-3.5 h-3.5 text-zinc-700" />
+                <Moon className="w-3.5 h-3.5 text-teal-700" />
                 <span>Dark Mode</span>
               </>
             )}
@@ -442,9 +448,9 @@ export default function App() {
             onClick={() => setShortcutsOpen(true)}
             aria-label="Keyboard shortcuts"
             title="Keyboard shortcuts (?)"
-            className="inline-flex items-center justify-center gap-1 px-2.5 py-2 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 cursor-pointer transition-colors shrink-0 whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1 px-2.5 py-2 text-xs font-medium rounded-md border border-[#D3E0E6] dark:border-[#1D3244] bg-[#F7FAFB] dark:bg-[#132333] hover:bg-[#EBF2F5] dark:hover:bg-[#192E42] text-[#0B1722] dark:text-[#DCE9F0] cursor-pointer transition-colors shrink-0 whitespace-nowrap"
           >
-            <Keyboard className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
+            <Keyboard className="w-3.5 h-3.5 text-[#5C7688] dark:text-[#89A4B8]" />
             <span className="font-mono text-[11px]">?</span>
           </button>
         </div>
@@ -454,9 +460,9 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen flex bg-zinc-50 dark:bg-[#09090B] text-zinc-950 dark:text-zinc-100">
+    <div className="min-h-screen flex bg-[#F2F6F8] dark:bg-[#08111A] text-[#0B1722] dark:text-[#EFF6F8]">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-[236px] shrink-0 border-r border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] sticky top-0 h-screen">
+      <aside className="hidden lg:block w-[236px] shrink-0 border-r border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] sticky top-0 h-screen">
         {renderNavContent()}
       </aside>
 
@@ -464,10 +470,10 @@ export default function App() {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/50"
+            className="fixed inset-0 bg-[#060E16]/65"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative w-[256px] max-w-[85vw] bg-white dark:bg-[#111114] border-r border-zinc-200 dark:border-zinc-800 h-full z-10">
+          <aside className="relative w-[256px] max-w-[85vw] bg-white dark:bg-[#0D1824] border-r border-[#D3E0E6] dark:border-[#1D3244] h-full z-10">
             {renderNavContent()}
           </aside>
         </div>
@@ -476,34 +482,34 @@ export default function App() {
       {/* Workspace Column */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Contextual Breadcrumb Bar + Global Search */}
-        <header className="sticky top-0 z-30 h-14 px-4 sm:px-6 lg:px-8 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-14 px-4 sm:px-6 lg:px-8 border-b border-[#D3E0E6] dark:border-[#1D3244] bg-white/95 dark:bg-[#0D1824]/95 backdrop-blur-xs flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0 shrink-0">
             <button
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation"
-              className="lg:hidden p-2 -ml-2 rounded-md text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+              className="lg:hidden p-2 -ml-2 rounded-md text-[#486274] dark:text-[#89A4B8] hover:bg-[#EBF2F5] dark:hover:bg-[#132333] cursor-pointer"
             >
               <Menu className="w-4 h-4" />
             </button>
             <div className="flex items-center gap-2 text-xs min-w-0">
               <button
                 onClick={() => navigateTo('overview')}
-                className="font-display font-semibold text-zinc-900 dark:text-zinc-100 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap shrink-0 cursor-pointer"
+                className="font-display font-semibold text-[#0B1722] dark:text-[#EFF6F8] hover:text-teal-700 dark:hover:text-teal-300 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
               >
                 RASTREA
               </button>
-              <span className="text-zinc-400" aria-hidden="true">
+              <span className="text-[#89A4B8]" aria-hidden="true">
                 /
               </span>
-              <span className="font-medium text-zinc-700 dark:text-zinc-300 truncate max-w-[140px] sm:max-w-none">
+              <span className="font-medium text-[#486274] dark:text-[#B4C8D6] truncate max-w-[140px] sm:max-w-none">
                 {SECTION_LABELS[activeTab]}
               </span>
               {activeRepo && activeTab !== 'overview' && (
                 <>
-                  <span className="hidden xl:inline text-zinc-400" aria-hidden="true">
+                  <span className="hidden xl:inline text-[#89A4B8]" aria-hidden="true">
                     /
                   </span>
-                  <span className="hidden xl:inline font-mono text-[11px] text-zinc-500 dark:text-zinc-400 truncate max-w-[180px]">
+                  <span className="hidden xl:inline font-mono text-[11px] text-[#5C7688] dark:text-[#7E99AD] truncate max-w-[180px]">
                     {activeRepo.name}
                   </span>
                 </>
@@ -525,14 +531,14 @@ export default function App() {
               onClick={() => setHelpOpen(true)}
               aria-label="How RASTREA works"
               title="How it works"
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] hover:bg-zinc-50 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#132333] hover:bg-[#EBF2F5] dark:hover:bg-[#192E42] text-[#0B1722] dark:text-[#DCE9F0] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <AlertCircle className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+              <AlertCircle className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
               <span className="hidden md:inline">How it works</span>
             </button>
             <button
               onClick={() => navigateTo('investigations')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-teal-700 hover:bg-teal-800 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Play className="w-3.5 h-3.5" />
               New Audit
@@ -557,8 +563,8 @@ export default function App() {
           )}
           {loading ? (
             <div className="space-y-4">
-              <div className="h-8 w-56 bg-zinc-200 dark:bg-zinc-800 rounded-md" />
-              <div className="h-[320px] bg-zinc-200/70 dark:bg-zinc-900 rounded-lg border border-zinc-200 dark:border-zinc-800" />
+              <div className="h-8 w-56 bg-[#DCE7EC] dark:bg-[#132333] rounded-md" />
+              <div className="h-[320px] bg-white/80 dark:bg-[#0D1824] rounded-lg border border-[#D3E0E6] dark:border-[#1D3244]" />
             </div>
           ) : (
             <div key={activeTab} className="rastrea-settle">
@@ -647,10 +653,10 @@ export default function App() {
         </main>
 
         {/* Footer */}
-        <footer className="border-t border-zinc-200 dark:border-zinc-800 px-4 sm:px-6 lg:px-8 py-3">
-          <div className="max-w-[1360px] mx-auto flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+        <footer className="border-t border-[#D3E0E6] dark:border-[#1D3244] px-4 sm:px-6 lg:px-8 py-3">
+          <div className="max-w-[1360px] mx-auto flex items-center justify-between text-xs text-[#5C7688] dark:text-[#7E99AD]">
             <div className="flex items-center gap-2">
-              <span className="font-display font-semibold text-zinc-800 dark:text-zinc-200">
+              <span className="font-display font-semibold text-[#0B1722] dark:text-[#DCE9F0]">
                 RASTREA
               </span>
               <span aria-hidden="true">·</span>

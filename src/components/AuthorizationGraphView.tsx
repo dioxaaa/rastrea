@@ -148,12 +148,12 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] flex items-center justify-center shrink-0 mt-0.5">
-            <Network className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+          <div className="w-9 h-9 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] flex items-center justify-center shrink-0 mt-0.5">
+            <Network className="w-4 h-4 text-teal-700 dark:text-teal-400" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="font-display text-xl font-semibold text-zinc-950 dark:text-white">
+              <h1 className="font-display text-xl font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
                 Authorization Topology
               </h1>
               <HelpTip
@@ -161,7 +161,7 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
                 description="Visual map showing how roles, UI screens, API endpoints, and database rules connect. Red lines highlight permission mismatches; click any node or line for details."
               />
             </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+            <p className="text-xs text-[#486274] dark:text-[#89A4B8] mt-0.5">
               Map roles, UI checks, API routes, and DB rules.
             </p>
           </div>
@@ -170,7 +170,7 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
           <select
             value={selectedRepoId}
             onChange={(e) => onSelectRepo(e.target.value)}
-            className="px-3 py-2 text-xs rounded-md bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 text-zinc-950 dark:text-zinc-100"
+            className="px-3 py-2 text-xs rounded-md bg-white dark:bg-[#0D1824] border border-[#D3E0E6] dark:border-[#1D3244] text-[#0B1722] dark:text-[#EFF6F8] focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
           >
             {repositories.map((r) => (
               <option key={r.id} value={r.id}>
@@ -181,28 +181,28 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
           <button
             onClick={handleRebuild}
             disabled={rebuilding}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] hover:bg-zinc-50 dark:hover:bg-zinc-900 text-zinc-800 dark:text-zinc-200 cursor-pointer whitespace-nowrap transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] hover:bg-[#EBF2F5] dark:hover:bg-[#132333] text-[#0B1722] dark:text-[#DCE9F0] cursor-pointer whitespace-nowrap transition-colors"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${rebuilding ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-teal-700 dark:text-teal-400 ${rebuilding ? 'animate-spin' : ''}`} />
             Rebuild Graph
           </button>
         </div>
       </div>
 
       {/* Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114]">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824]">
         <div className="flex flex-wrap items-center gap-2.5">
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter node or file..."
-            className="px-3 py-1.5 text-xs rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-950 dark:text-zinc-100 w-52 focus:outline-none focus:border-blue-500"
+            className="px-3 py-1.5 text-xs rounded-md bg-[#F7FAFB] dark:bg-[#08111A] border border-[#D3E0E6] dark:border-[#1D3244] text-[#0B1722] dark:text-[#EFF6F8] placeholder:text-[#6A8396] w-52 focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
           />
           <select
             value={layerFilter}
             onChange={(e) => setLayerFilter(e.target.value)}
-            className="px-3 py-1.5 text-xs rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-950 dark:text-zinc-100"
+            className="px-3 py-1.5 text-xs rounded-md bg-[#F7FAFB] dark:bg-[#08111A] border border-[#D3E0E6] dark:border-[#1D3244] text-[#0B1722] dark:text-[#EFF6F8] focus:outline-none focus:border-teal-600 dark:focus:border-teal-400"
           >
             <option value="all">All Layers</option>
             <option value="auth_service">Roles &amp; Auth</option>
@@ -212,12 +212,12 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
             <option value="database">Database &amp; RLS</option>
             <option value="test">Tests</option>
           </select>
-          <label className="inline-flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer select-none pl-1">
+          <label className="inline-flex items-center gap-2 text-xs text-[#486274] dark:text-[#B4C8D6] cursor-pointer select-none pl-1">
             <input
               type="checkbox"
               checked={onlyContradictions}
               onChange={(e) => setOnlyContradictions(e.target.checked)}
-              className="rounded border-zinc-400 accent-blue-600"
+              className="rounded border-[#89A4B8] accent-teal-600"
             />
             Conflicts &amp; gaps only
           </label>
@@ -226,17 +226,17 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => setZoom((z) => Math.max(0.5, z - 0.15))}
-            className="p-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 cursor-pointer"
+            className="p-1.5 rounded-md border border-[#D3E0E6] dark:border-[#1D3244] hover:bg-[#EBF2F5] dark:hover:bg-[#132333] text-[#486274] dark:text-[#9BB3C4] cursor-pointer"
             title="Zoom out"
           >
             <ZoomOut className="w-3.5 h-3.5" />
           </button>
-          <span className="text-xs font-mono tabular-nums text-zinc-500 w-11 text-center">
+          <span className="text-xs font-mono tabular-nums text-[#5C7688] dark:text-[#89A4B8] w-11 text-center">
             {Math.round(zoom * 100)}%
           </span>
           <button
             onClick={() => setZoom((z) => Math.min(1.8, z + 0.15))}
-            className="p-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 cursor-pointer"
+            className="p-1.5 rounded-md border border-[#D3E0E6] dark:border-[#1D3244] hover:bg-[#EBF2F5] dark:hover:bg-[#132333] text-[#486274] dark:text-[#9BB3C4] cursor-pointer"
             title="Zoom in"
           >
             <ZoomIn className="w-3.5 h-3.5" />
@@ -246,7 +246,7 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
               setZoom(1);
               setPan({ x: 0, y: 0 });
             }}
-            className="p-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 cursor-pointer"
+            className="p-1.5 rounded-md border border-[#D3E0E6] dark:border-[#1D3244] hover:bg-[#EBF2F5] dark:hover:bg-[#132333] text-[#486274] dark:text-[#9BB3C4] cursor-pointer"
             title="Reset view"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -255,10 +255,10 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
       </div>
 
       {/* Unified Graph + Inspector Frame */}
-      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-zinc-200 dark:divide-zinc-800 overflow-hidden">
+      <div className="rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-[#D3E0E6] dark:divide-[#1D3244] overflow-hidden">
         {/* SVG Canvas */}
         <div
-          className="xl:col-span-8 bg-zinc-50 dark:bg-[#0B0B0E] rastrea-canvas-grid overflow-hidden relative select-none"
+          className="xl:col-span-8 bg-[#F2F6F8] dark:bg-[#060E16] rastrea-canvas-grid overflow-hidden relative select-none"
           style={{ height: 560 }}
           onMouseDown={(e) => setDragging({ startX: e.clientX - pan.x, startY: e.clientY - pan.y })}
           onMouseMove={(e) => {
@@ -272,7 +272,7 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
           <svg className="w-full h-full cursor-grab active:cursor-grabbing" viewBox="0 0 1240 560">
             <defs>
               <marker id="arrow-ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-                <path d="M0,1 L7,4 L0,7 Z" fill="#2563EB" />
+                <path d="M0,1 L7,4 L0,7 Z" fill="#0D9488" />
               </marker>
               <marker id="arrow-bad" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
                 <path d="M0,1 L7,4 L0,7 Z" fill="#DC2626" />
@@ -290,14 +290,14 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
                       x2={x}
                       y2={530}
                       stroke="currentColor"
-                      className="text-zinc-200 dark:text-zinc-800"
+                      className="text-[#D3E0E6] dark:text-[#1D3244]"
                       strokeDasharray="4 4"
                     />
                     <text
                       x={x}
                       y={26}
                       textAnchor="middle"
-                      className="fill-zinc-500 dark:fill-zinc-400 text-[11px] font-mono font-medium"
+                      className="fill-[#5C7688] dark:fill-[#89A4B8] text-[11px] font-mono font-medium"
                     >
                       {col.label}
                     </text>
@@ -332,7 +332,7 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
                     <path
                       d={d}
                       fill="none"
-                      stroke={isConflict ? '#DC2626' : isHighlighted ? '#2563EB' : '#71717A'}
+                      stroke={isConflict ? '#DC2626' : isHighlighted ? '#14B8A6' : '#5C7688'}
                       strokeWidth={isSelected ? 3 : isHighlighted ? 2.2 : 1.4}
                       strokeOpacity={selectedEntityId && !isHighlighted ? 0.2 : 0.85}
                       strokeDasharray={isConflict ? '6 4' : undefined}
@@ -369,10 +369,10 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
                       rx={6}
                       className={
                         isSelected
-                          ? 'fill-blue-600 stroke-blue-400'
+                          ? 'fill-[#0F766E] stroke-[#2DD4BF]'
                           : hasConflict
                           ? 'fill-red-50 dark:fill-red-950/60 stroke-red-500'
-                          : 'fill-white dark:fill-zinc-900 stroke-zinc-300 dark:stroke-zinc-700'
+                          : 'fill-white dark:fill-[#0D1824] stroke-[#C0D1DA] dark:stroke-[#233B50]'
                       }
                       strokeWidth={isSelected ? 2 : 1}
                     />
@@ -380,7 +380,7 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
                       x={10}
                       y={18}
                       className={`text-[10px] font-mono ${
-                        isSelected ? 'fill-blue-100' : 'fill-zinc-500 dark:fill-zinc-400'
+                        isSelected ? 'fill-teal-100' : 'fill-[#5C7688] dark:fill-[#89A4B8]'
                       }`}
                     >
                       {ent.entityType}
@@ -389,7 +389,7 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
                       x={10}
                       y={35}
                       className={`text-[11px] font-medium ${
-                        isSelected ? 'fill-white' : 'fill-zinc-950 dark:fill-zinc-100'
+                        isSelected ? 'fill-white' : 'fill-[#0B1722] dark:fill-[#EFF6F8]'
                       }`}
                     >
                       {ent.name.length > 20 ? `${ent.name.slice(0, 19)}…` : ent.name}
@@ -400,9 +400,9 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
             </g>
           </svg>
 
-          <div className="absolute bottom-3 left-3 px-3 py-1.5 rounded-md bg-white/95 dark:bg-zinc-900/95 border border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-600 dark:text-zinc-300 flex flex-wrap items-center gap-3.5">
-            <span className="inline-flex items-center gap-1.5 font-mono text-blue-600 dark:text-blue-400">
-              <span className="w-3.5 h-0.5 bg-blue-600 dark:bg-blue-400 inline-block" />
+          <div className="absolute bottom-3 left-3 px-3 py-1.5 rounded-md bg-white/95 dark:bg-[#0D1824]/95 border border-[#D3E0E6] dark:border-[#1D3244] text-[11px] text-[#486274] dark:text-[#9BB3C4] flex flex-wrap items-center gap-3.5">
+            <span className="inline-flex items-center gap-1.5 font-mono text-teal-700 dark:text-teal-400">
+              <span className="w-3.5 h-0.5 bg-teal-600 dark:bg-teal-400 inline-block" />
               Verified path
             </span>
             <span className="inline-flex items-center gap-1.5 font-mono text-red-600 dark:text-red-400">
@@ -414,22 +414,22 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
 
         {/* Right Inspector */}
         <div className="xl:col-span-4 p-5 space-y-4">
-          <div className="pb-3 border-b border-zinc-200 dark:border-zinc-800 flex items-center gap-2">
-            <MousePointerClick className="w-4 h-4 text-zinc-500" />
-            <h2 className="text-sm font-semibold text-zinc-950 dark:text-white">
+          <div className="pb-3 border-b border-[#D3E0E6] dark:border-[#1D3244] flex items-center gap-2">
+            <MousePointerClick className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+            <h2 className="text-sm font-semibold text-[#0B1722] dark:text-white">
               Node &amp; Edge Inspector
             </h2>
           </div>
 
           {selectedRel ? (
             <div className="space-y-4 text-xs">
-              <div className="font-mono font-semibold text-blue-600 dark:text-blue-400">
+              <div className="font-mono font-semibold text-teal-700 dark:text-teal-400">
                 {selectedRel.relationshipType}
               </div>
-              <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">
+              <p className="text-[#486274] dark:text-[#9BB3C4] leading-relaxed">
                 {selectedRel.explanation}
               </p>
-              <div className="space-y-1.5 font-mono text-[11px] text-zinc-500 border-t border-zinc-200 dark:border-zinc-800 pt-3">
+              <div className="space-y-1.5 font-mono text-[11px] text-[#5C7688] dark:text-[#89A4B8] border-t border-[#D3E0E6] dark:border-[#1D3244] pt-3">
                 <div>File: {selectedRel.filePath}</div>
                 <div>Symbol: {selectedRel.symbolName}</div>
                 <div>Lines: {selectedRel.startLine}–{selectedRel.endLine}</div>
@@ -449,22 +449,22 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
           ) : selectedEntity ? (
             <div className="space-y-4 text-xs">
               <div>
-                <div className="font-mono text-[11px] text-zinc-500">
+                <div className="font-mono text-[11px] text-[#5C7688] dark:text-[#89A4B8]">
                   {selectedEntity.entityType} · {selectedEntity.layer}
                 </div>
-                <div className="font-display text-base font-semibold text-zinc-950 dark:text-white mt-0.5">
+                <div className="font-display text-base font-semibold text-[#0B1722] dark:text-white mt-0.5">
                   {selectedEntity.name}
                 </div>
-                <div className="font-mono text-[11px] text-zinc-500 mt-1">
+                <div className="font-mono text-[11px] text-[#5C7688] dark:text-[#89A4B8] mt-1">
                   {selectedEntity.filePath}:{selectedEntity.startLine}-{selectedEntity.endLine}
                 </div>
               </div>
 
-              <div className="border-t border-zinc-200 dark:border-zinc-800 pt-4 space-y-2.5">
-                <div className="font-semibold text-zinc-800 dark:text-zinc-200">
+              <div className="border-t border-[#D3E0E6] dark:border-[#1D3244] pt-4 space-y-2.5">
+                <div className="font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
                   Connected Edges ({connectedRels.length})
                 </div>
-                <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                <div className="divide-y divide-[#D3E0E6] dark:divide-[#1D3244]">
                   {connectedRels.map((r) => (
                     <button
                       key={r.id}
@@ -472,15 +472,15 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
                         setSelectedRelId(r.id);
                         setSelectedEntityId(null);
                       }}
-                      className="w-full py-2.5 text-left hover:bg-zinc-50 dark:hover:bg-zinc-900/50 px-2 -mx-2 rounded cursor-pointer space-y-1 transition-colors"
+                      className="w-full py-2.5 text-left hover:bg-[#F7FAFB] dark:hover:bg-[#132333]/60 px-2 -mx-2 rounded cursor-pointer space-y-1 transition-colors"
                     >
                       <div className="flex items-center justify-between font-mono text-[11px]">
-                        <span className={r.contradicts || !r.supported ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-blue-600 dark:text-blue-400'}>
+                        <span className={r.contradicts || !r.supported ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-teal-700 dark:text-teal-400'}>
                           {r.relationshipType}
                         </span>
-                        <span className="text-zinc-500 tabular-nums">{(r.confidence * 100).toFixed(0)}%</span>
+                        <span className="text-[#5C7688] tabular-nums">{(r.confidence * 100).toFixed(0)}%</span>
                       </div>
-                      <p className="text-zinc-600 dark:text-zinc-400">{r.explanation}</p>
+                      <p className="text-[#486274] dark:text-[#89A4B8]">{r.explanation}</p>
                     </button>
                   ))}
                 </div>
@@ -488,13 +488,13 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
             </div>
           ) : (
             <div className="py-6 text-center space-y-3">
-              <div className="w-10 h-10 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 flex items-center justify-center mx-auto">
-                <Network className="w-4 h-4 text-zinc-500" />
+              <div className="w-10 h-10 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-[#F7FAFB] dark:bg-[#132333] flex items-center justify-center mx-auto">
+                <Network className="w-4 h-4 text-teal-700 dark:text-teal-400" />
               </div>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+              <p className="text-xs text-[#5C7688] dark:text-[#89A4B8] leading-relaxed">
                 Click any entity node or edge in the topology map to inspect its source file, symbol range, and consistency state.
               </p>
-              <div className="pt-1 font-mono tabular-nums text-[11px] text-zinc-600 dark:text-zinc-300">
+              <div className="pt-1 font-mono tabular-nums text-[11px] text-[#486274] dark:text-[#9BB3C4]">
                 {safeEntities.length} Nodes · {safeRelationships.length} Edges ·{' '}
                 {safeRelationships.filter((r) => r.contradicts || !r.supported).length} Conflicts
               </div>

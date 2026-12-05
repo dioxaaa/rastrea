@@ -220,7 +220,7 @@ export const GlobalHeaderSearch: React.FC<GlobalHeaderSearchProps> = ({
   return (
     <div ref={containerRef} className="relative flex-1 max-w-md min-w-[160px]">
       <div className="relative flex items-center">
-        <Search className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 absolute left-3 pointer-events-none" />
+        <Search className="w-3.5 h-3.5 text-[#6A8396] dark:text-[#7E99AD] absolute left-3 pointer-events-none" />
         <input
           ref={inputRef}
           type="text"
@@ -235,7 +235,7 @@ export const GlobalHeaderSearch: React.FC<GlobalHeaderSearchProps> = ({
           }}
           onKeyDown={handleKeyDown}
           placeholder="Search repos, findings, audits..."
-          className="w-full h-9 pl-8 pr-16 text-xs rounded-md bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 text-zinc-950 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-blue-500 transition-colors"
+          className="w-full h-9 pl-8 pr-16 text-xs rounded-md bg-[#F7FAFB] dark:bg-[#08111A] border border-[#D3E0E6] dark:border-[#1D3244] text-[#0B1722] dark:text-[#EFF6F8] placeholder:text-[#6A8396] dark:placeholder:text-[#6B879B] focus:outline-none focus:border-teal-600 dark:focus:border-teal-400 transition-colors"
         />
         {query ? (
           <button
@@ -245,14 +245,14 @@ export const GlobalHeaderSearch: React.FC<GlobalHeaderSearchProps> = ({
               inputRef.current?.focus();
             }}
             aria-label="Clear search"
-            className="absolute right-2 p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+            className="absolute right-2 p-1 text-[#6A8396] hover:text-[#0B1722] dark:hover:text-[#EFF6F8] cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
         ) : (
           <kbd
             aria-hidden="true"
-            className="hidden md:inline-flex items-center absolute right-2.5 px-1.5 py-0.5 rounded border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 font-mono text-[10px] text-zinc-500 dark:text-zinc-400 pointer-events-none"
+            className="hidden md:inline-flex items-center absolute right-2.5 px-1.5 py-0.5 rounded border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#132333] font-mono text-[10px] text-[#5C7688] dark:text-[#89A4B8] pointer-events-none"
           >
             {IS_MAC ? '⌘K' : 'Ctrl K'}
           </kbd>
@@ -262,26 +262,26 @@ export const GlobalHeaderSearch: React.FC<GlobalHeaderSearchProps> = ({
       {showDropdown && (
         <div
           role="listbox"
-          className="absolute left-0 right-0 mt-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] shadow-lg overflow-hidden z-50 max-h-[420px] overflow-y-auto"
+          className="absolute left-0 right-0 mt-1.5 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] shadow-lg overflow-hidden z-50 max-h-[420px] overflow-y-auto"
         >
           {grouped.length === 0 ? (
             <div className="px-4 py-6 text-center space-y-1.5">
-              <div className="text-xs text-zinc-600 dark:text-zinc-400">
+              <div className="text-xs text-[#486274] dark:text-[#89A4B8]">
                 No repositories, findings, or investigations match &ldquo;{query.trim()}&rdquo;.
               </div>
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                className="text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
               >
                 Clear search
               </button>
             </div>
           ) : (
-            <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
+            <div className="divide-y divide-[#D3E0E6] dark:divide-[#1D3244]">
               {grouped.map((group) => (
                 <div key={group.label} className="py-1.5">
-                  <div className="px-3 py-1 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                  <div className="px-3 py-1 text-[11px] font-medium uppercase tracking-wider text-[#6A8396] dark:text-[#6B879B]">
                     {group.label}
                   </div>
                   {group.items.map((item) => {
@@ -295,7 +295,7 @@ export const GlobalHeaderSearch: React.FC<GlobalHeaderSearchProps> = ({
                     const iconColor =
                       item.group === 'Findings'
                         ? 'text-red-600 dark:text-red-400'
-                        : 'text-blue-600 dark:text-blue-400';
+                        : 'text-teal-700 dark:text-teal-400';
 
                     return (
                       <button
@@ -307,24 +307,24 @@ export const GlobalHeaderSearch: React.FC<GlobalHeaderSearchProps> = ({
                         onClick={() => choose(item)}
                         className={`w-full px-3 py-2 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
                           isActive
-                            ? 'bg-blue-50/80 dark:bg-blue-500/10'
-                            : 'hover:bg-zinc-50 dark:hover:bg-zinc-900/50'
+                            ? 'bg-teal-500/10 dark:bg-teal-400/12'
+                            : 'hover:bg-[#EBF2F5] dark:hover:bg-[#132333]'
                         }`}
                       >
                         <div className="flex items-start gap-2.5 min-w-0">
                           <Icon className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${iconColor}`} />
                           <div className="min-w-0">
-                            <div className="text-xs font-medium text-zinc-950 dark:text-zinc-100 truncate">
+                            <div className="text-xs font-medium text-[#0B1722] dark:text-[#EFF6F8] truncate">
                               {item.title}
                             </div>
-                            <div className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
+                            <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8] truncate mt-0.5">
                               <span className="font-mono">{item.id}</span>
                               <span aria-hidden="true"> · </span>
                               <span>{item.meta}</span>
                             </div>
                           </div>
                         </div>
-                        <ArrowRight className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                        <ArrowRight className="w-3.5 h-3.5 text-[#6A8396] shrink-0" />
                       </button>
                     );
                   })}

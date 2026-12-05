@@ -7,23 +7,25 @@
     --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-    --canvas-bg: #FAFAFA;
+    --canvas-bg: #F2F6F8;
     --surface-1: #FFFFFF;
-    --surface-2: #F4F4F5;
-    --hairline: #E4E4E7;
-    --ink-primary: #09090B;
-    --ink-muted: #52525B;
-    --accent-primary: #2563EB;
+    --surface-2: #EBF2F5;
+    --hairline: #D3E0E6;
+    --ink-primary: #0B1722;
+    --ink-muted: #486274;
+    --accent-primary: #0F766E;
+    --accent-secondary: #10B981;
   }
 
   .dark {
-    --canvas-bg: #09090B;
-    --surface-1: #111114;
-    --surface-2: #18181B;
-    --hairline: #27272A;
-    --ink-primary: #F4F4F5;
-    --ink-muted: #A1A1AA;
-    --accent-primary: #3B82F6;
+    --canvas-bg: #08111A;
+    --surface-1: #0D1824;
+    --surface-2: #132333;
+    --hairline: #1D3244;
+    --ink-primary: #EFF6F8;
+    --ink-muted: #89A4B8;
+    --accent-primary: #14B8A6;
+    --accent-secondary: #34D399;
   }
 
   body {
@@ -48,12 +50,12 @@
 
 /* Subtle engineering dot-grid reserved strictly for the Topology canvas */
 .rastrea-canvas-grid {
-  background-image: radial-gradient(rgba(113, 113, 122, 0.22) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(15, 118, 110, 0.16) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
 .dark .rastrea-canvas-grid {
-  background-image: radial-gradient(rgba(161, 161, 170, 0.14) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(45, 212, 191, 0.14) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
@@ -79,7 +81,7 @@
   }
 }
 
-/* Quiet neutral scrollbars */
+/* Quiet oceanic slate scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -88,9 +90,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(113, 113, 122, 0.28);
+  background: rgba(72, 98, 116, 0.3);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(113, 113, 122, 0.48);
+  background: rgba(20, 184, 166, 0.45);
 }

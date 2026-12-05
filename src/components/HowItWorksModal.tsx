@@ -74,7 +74,7 @@ export const HowItWorksModal: React.FC<HowItWorksModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#060E16]/65"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -82,21 +82,21 @@ export const HowItWorksModal: React.FC<HowItWorksModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] shadow-xl overflow-hidden max-h-[90vh] flex flex-col"
+        className="w-full max-w-2xl rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] shadow-xl overflow-hidden max-h-[90vh] flex flex-col"
       >
-        <div className="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-start justify-between gap-4">
+        <div className="px-5 py-4 border-b border-[#D3E0E6] dark:border-[#1D3244] flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-md bg-blue-500/10 border border-blue-500/20 flex items-center justify-center shrink-0 mt-0.5">
-              <AlertCircle className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            <div className="w-8 h-8 rounded-md bg-teal-500/10 border border-teal-500/25 flex items-center justify-center shrink-0 mt-0.5">
+              <AlertCircle className="w-4 h-4 text-teal-700 dark:text-teal-400" />
             </div>
             <div>
               <h2
                 id="how-it-works-title"
-                className="font-display text-base font-semibold text-zinc-950 dark:text-white"
+                className="font-display text-base font-semibold text-[#0B1722] dark:text-[#EFF6F8]"
               >
                 How RASTREA Works
               </h2>
-              <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+              <p className="text-xs text-[#486274] dark:text-[#89A4B8] mt-0.5">
                 Check that your app enforces the same permissions everywhere—from buttons to APIs to the database—in four simple steps.
               </p>
             </div>
@@ -105,7 +105,7 @@ export const HowItWorksModal: React.FC<HowItWorksModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close guide"
-            className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer shrink-0"
+            className="p-1.5 rounded-md text-[#6A8396] hover:text-[#0B1722] dark:hover:text-[#EFF6F8] hover:bg-[#EBF2F5] dark:hover:bg-[#132333] cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -118,19 +118,19 @@ export const HowItWorksModal: React.FC<HowItWorksModalProps> = ({
               return (
                 <div
                   key={item.step}
-                  className="p-3.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 flex flex-col justify-between gap-3"
+                  className="p-3.5 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-[#F7FAFB] dark:bg-[#132333]/50 flex flex-col justify-between gap-3"
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-mono tabular-nums text-blue-600 dark:text-blue-400 font-semibold">
+                      <span className="text-[11px] font-mono tabular-nums text-teal-700 dark:text-teal-400 font-semibold">
                         Step {item.step}
                       </span>
-                      <Icon className="w-4 h-4 text-zinc-400 dark:text-zinc-500" />
+                      <Icon className="w-4 h-4 text-[#6A8396] dark:text-[#7E99AD]" />
                     </div>
-                    <div className="text-xs font-semibold text-zinc-950 dark:text-zinc-100">
+                    <div className="text-xs font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
                       {item.title}
                     </div>
-                    <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                    <p className="text-xs text-[#486274] dark:text-[#9BB3C4] leading-relaxed">
                       {item.description}
                     </p>
                   </div>
@@ -140,7 +140,7 @@ export const HowItWorksModal: React.FC<HowItWorksModalProps> = ({
                       onNavigate(item.tab);
                       onClose();
                     }}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline self-start cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline self-start cursor-pointer"
                   >
                     {item.actionLabel}
                     <ArrowRight className="w-3 h-3" />
@@ -150,29 +150,29 @@ export const HowItWorksModal: React.FC<HowItWorksModalProps> = ({
             })}
           </div>
 
-          <div className="p-3.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/30 flex items-start gap-3">
+          <div className="p-3.5 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#08111A]/60 flex items-start gap-3">
             <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-            <div className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              <span className="font-semibold text-zinc-950 dark:text-zinc-100">
+            <div className="text-xs text-[#486274] dark:text-[#9BB3C4] leading-relaxed">
+              <span className="font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
                 Look for the{' '}
-                <AlertCircle className="w-3.5 h-3.5 inline-block text-blue-600 dark:text-blue-400 -mt-0.5 mx-0.5" />{' '}
+                <AlertCircle className="w-3.5 h-3.5 inline-block text-teal-700 dark:text-teal-400 -mt-0.5 mx-0.5" />{' '}
                 icon anywhere in the app:
               </span>{' '}
               Click any{' '}
-              <span className="font-mono text-zinc-800 dark:text-zinc-200">!</span>{' '}
+              <span className="font-mono text-[#0B1722] dark:text-[#EFF6F8]">!</span>{' '}
               icon beside a chart or section title for a quick plain-language explanation, or use the top search bar (<span className="font-mono">/</span>) to jump directly to any repository, finding, or audit.
             </div>
           </div>
         </div>
 
-        <div className="px-5 py-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/40 flex items-center justify-between gap-3">
+        <div className="px-5 py-3 border-t border-[#D3E0E6] dark:border-[#1D3244] bg-[#F7FAFB] dark:bg-[#132333]/60 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => {
               onNavigate('repairs');
               onClose();
             }}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#486274] dark:text-[#9BB3C4] hover:text-[#0B1722] dark:hover:text-white cursor-pointer"
           >
             <Wrench className="w-3.5 h-3.5" />
             Go to Repairs &amp; Approvals
@@ -180,7 +180,7 @@ export const HowItWorksModal: React.FC<HowItWorksModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
+            className="px-4 py-1.5 text-xs font-medium rounded-md bg-teal-700 hover:bg-teal-800 text-white cursor-pointer transition-colors"
           >
             Got it
           </button>
