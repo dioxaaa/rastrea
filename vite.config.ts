@@ -18,6 +18,7 @@ export default defineConfig(() => {
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
+          'rastrea-mark.svg',
           'assets/aistudio/Rastrea_logo_321bd3b7.png',
         ],
         manifest: {
@@ -26,8 +27,8 @@ export default defineConfig(() => {
           short_name: 'RASTREA',
           description:
             'Autonomous cross-layer authorization consistency auditor with offline local caching and isolated verification.',
-          theme_color: '#080D14',
-          background_color: '#080D14',
+          theme_color: '#151812',
+          background_color: '#151812',
           display: 'standalone',
           start_url: '/',
           scope: '/',

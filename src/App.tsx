@@ -342,19 +342,17 @@ export default function App() {
           className="flex items-center justify-center bg-transparent cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 rounded-sm"
           title="RASTREA"
         >
-          <span className="w-[184px] h-[88px] flex items-center justify-center overflow-hidden">
+          <span className="w-[216px] h-[92px] flex items-center justify-center overflow-hidden">
             {!logoError ? (
               <img
                 src="/assets/aistudio/Rastrea_logo_321bd3b7.png"
-                alt="RASTREA"
-                referrerPolicy="no-referrer"
+                alt="RASTREA — Autonomous Authorization Intelligence"
                 onError={() => setLogoError(true)}
-                className="w-[184px] h-[88px] object-contain bg-transparent select-none"
+                className="w-full h-full object-contain bg-transparent select-none"
+                draggable={false}
               />
             ) : (
-              <span className="font-display font-black tracking-[0.16em] text-[15px] text-[#EEF7F7] whitespace-nowrap">
-                RASTREA
-              </span>
+              <span className="rastrea-wordmark text-[22px] whitespace-nowrap">RASTREA</span>
             )}
           </span>
         </button>

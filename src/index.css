@@ -1,6 +1,33 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Brand tokens derived from the RASTREA robot logo. The sage scale remains
+ * available for muted accents while the shared shell uses the brass palette.
+ */
+@theme {
+  --color-teal-50: #F1F7F4;
+  --color-teal-100: #DCEBE4;
+  --color-teal-200: #BBD8CB;
+  --color-teal-300: #94C0AE;
+  --color-teal-400: #74A893;
+  --color-teal-500: #5A8F7A;
+  --color-teal-600: #487763;
+  --color-teal-700: #3B6152;
+  --color-teal-800: #314F44;
+  --color-teal-900: #29413A;
+  --color-teal-950: #15241F;
+
+  --color-brand-olive: #848043;
+  --color-brand-moss: #7F8B4B;
+  --color-brand-mustard: #C2A24C;
+  --color-brand-rust: #9C6233;
+  --color-brand-paper: #F3EEDF;
+  --color-brand-ink: #2B271D;
+
+  --font-brand: 'Cabin Sketch', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
 @layer base {
   :root {
     --font-display: 'Fraunces', Georgia, serif;
@@ -64,6 +91,23 @@
 .rastrea-app {
   background-color: var(--canvas-bg);
   color: var(--ink-primary);
+}
+
+/* Hand-drawn wordmark: mustard -> olive -> sage, matching the logo lettering */
+.rastrea-wordmark {
+  font-family: var(--font-brand);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  background: linear-gradient(90deg, #C2A24C 0%, #9C9A4E 45%, #74A893 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.rastrea-mark-badge {
+  background-color: var(--color-brand-paper);
+  box-shadow: inset 0 0 0 1.5px rgba(43, 39, 29, 0.35);
 }
 
 .tabular-nums {
