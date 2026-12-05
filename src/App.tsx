@@ -2,11 +2,20 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   Sun,
   Moon,
-  ArrowUpRight,
+  LayoutGrid,
   FolderGit2,
-  CheckSquare,
+  SearchCode,
+  Network,
+  ShieldAlert,
+  Wrench,
+  Terminal,
   ScrollText,
   SlidersHorizontal,
+  Play,
+  Menu,
+  X,
+  AlertCircle,
+  Keyboard,
 } from 'lucide-react';
 import { api } from './lib/api';
 import { OverviewView } from './components/OverviewView';
@@ -20,10 +29,14 @@ import { AuditLogsView } from './components/AuditLogsView';
 import { SettingsView } from './components/SettingsView';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { GlobalHeaderSearch, type GlobalSearchSelection } from './components/GlobalHeaderSearch';
+import { HowItWorksModal } from './components/HowItWorksModal';
+import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
 import type {
   AuditLog,
   BenchmarkMetrics,
   Finding,
+  FindingsTrendPoint,
   Investigation,
   OverviewStats,
   RepairPlan,
@@ -43,38 +56,69 @@ type NavKey =
   | 'audit'
   | 'settings';
 
-const PRIMARY_NAV: Array<{ key: NavKey; label: string }> = [
-  { key: 'overview', label: 'Studio' },
-  { key: 'investigations', label: 'Investigations' },
-  { key: 'graph', label: 'Topology' },
-  { key: 'findings', label: 'Findings' },
-  { key: 'repairs', label: 'Repairs' },
+interface NavGroup {
+  label: string;
+  items: Array<{
+    key: NavKey;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }>;
+}
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    label: 'Workspace',
+    items: [
+      { key: 'overview', label: 'Overview', icon: LayoutGrid },
+      { key: 'repositories', label: 'Repositories', icon: FolderGit2 },
+      { key: 'investigations', label: 'Investigations', icon: SearchCode },
+    ],
+  },
+  {
+    label: 'Analysis',
+    items: [
+      { key: 'graph', label: 'Topology', icon: Network },
+      { key: 'findings', label: 'Findings', icon: ShieldAlert },
+      { key: 'repairs', label: 'Repairs', icon: Wrench },
+      { key: 'verification', label: 'Verification', icon: Terminal },
+    ],
+  },
+  {
+    label: 'Governance',
+    items: [
+      { key: 'audit', label: 'Audit Logs', icon: ScrollText },
+      { key: 'settings', label: 'Settings', icon: SlidersHorizontal },
+    ],
+  },
 ];
 
-const WORKBENCH_DOCK: Array<{
-  key: NavKey;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-}> = [
-  { key: 'repositories', label: 'Repositories', icon: FolderGit2 },
-  { key: 'verification', label: 'Verification', icon: CheckSquare },
-  { key: 'audit', label: 'Audit Ledger', icon: ScrollText },
-  { key: 'settings', label: 'Diagnostics & Offline', icon: SlidersHorizontal },
-];
+const SECTION_LABELS: Record<NavKey, string> = {
+  overview: 'Overview',
+  repositories: 'Repositories',
+  investigations: 'Investigations',
+  graph: 'Authorization Topology',
+  findings: 'Findings',
+  repairs: 'Repairs & Approvals',
+  verification: 'Verification',
+  audit: 'Audit Logs',
+  settings: 'Settings',
+};
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<NavKey>('overview');
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [stats, setStats] = useState<OverviewStats | null>(null);
+  const [findingsTrend, setFindingsTrend] = useState<FindingsTrendPoint[]>([]);
   const [sie, setSie] = useState<SIEHealthStatus | null>(null);
   const [backendRuntime, setBackendRuntime] = useState<string>('Python 3.11 (ThreadingHTTPServer + sqlite3)');
-  const [geminiConfigured, setGeminiConfigured] = useState(false);
   const [repositories, setRepositories] = useState<Repository[]>([]);
   const [selectedRepoId, setSelectedRepoId] = useState('');
   const [investigations, setInvestigations] = useState<Investigation[]>([]);
   const [activeInvestigationId, setActiveInvestigationId] = useState<string | null>(null);
   const [findings, setFindings] = useState<Finding[]>([]);
+  const [selectedFindingId, setSelectedFindingId] = useState<string | null>(null);
   const [repairs, setRepairs] = useState<RepairPlan[]>([]);
   const [verifications, setVerifications] = useState<VerificationRun[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
@@ -83,16 +127,22 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [runningBenchmark, setRunningBenchmark] = useState(false);
   const [logoError, setLogoError] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [searchFocusSignal, setSearchFocusSignal] = useState(0);
+  const [actionError, setActionError] = useState<string | null>(null);
 
-  const toggleTheme = () => {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    setTheme(next);
-    if (next === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  };
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      if (next === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+      return next;
+    });
+  }, []);
 
   const refreshAll = useCallback(async () => {
     try {
@@ -106,19 +156,22 @@ export default function App() {
         api.listAuditLogs(),
       ]);
 
-      setStats(ov.stats);
-      setSie(ov.sie);
-      if (ov.backendRuntime) setBackendRuntime(ov.backendRuntime);
-      setGeminiConfigured(ov.geminiConfigured);
-      setLatestBenchmark(ov.latestBenchmark);
-      setRepositories(repos);
-      setInvestigations(invs);
-      setFindings(fnds);
-      setRepairs(reps);
-      setVerifications(vers);
-      setAuditLogs(logs);
+      setStats(ov?.stats ?? null);
+      setFindingsTrend(Array.isArray(ov?.findingsTrend) ? ov.findingsTrend : []);
+      setSie(ov?.sie ?? null);
+      if (ov?.backendRuntime) setBackendRuntime(ov.backendRuntime);
+      setLatestBenchmark(ov?.latestBenchmark ?? null);
+      const safeRepos = Array.isArray(repos) ? repos : [];
+      setRepositories(safeRepos);
+      setInvestigations(Array.isArray(invs) ? invs : []);
+      setFindings(Array.isArray(fnds) ? fnds : []);
+      setRepairs(Array.isArray(reps) ? reps : []);
+      setVerifications(Array.isArray(vers) ? vers : []);
+      setAuditLogs(Array.isArray(logs) ? logs : []);
 
-      setSelectedRepoId((prev) => prev || repos[0]?.id || '');
+      setSelectedRepoId((prev) => prev || safeRepos[0]?.id || '');
+    } catch (err) {
+      console.error('Failed to refresh workspace data:', err);
     } finally {
       setLoading(false);
     }
@@ -129,298 +182,495 @@ export default function App() {
   }, [refreshAll]);
 
   const handleQuickInvestigation = async (repoId: string) => {
+    if (!repoId) return;
+    setActionError(null);
     setSelectedRepoId(repoId);
     setActiveTab('investigations');
-    const created = await api.startInvestigation(repoId);
-    setActiveInvestigationId(created.investigation.id);
-    await refreshAll();
+    setMobileMenuOpen(false);
+    try {
+      const created = await api.startInvestigation(repoId);
+      if (created?.investigation?.id) {
+        setActiveInvestigationId(created.investigation.id);
+      }
+      await refreshAll();
+    } catch (err) {
+      console.error('Failed to start investigation:', err);
+      setActionError(err instanceof Error ? err.message : String(err));
+    }
   };
 
   const handleRunBenchmark = async () => {
     setRunningBenchmark(true);
+    setActionError(null);
     try {
       const res = await api.runBenchmarkSuite();
-      setLatestBenchmark(res);
+      if (res) setLatestBenchmark(res);
       await refreshAll();
+    } catch (err) {
+      console.error('Failed to run benchmark:', err);
+      setActionError(err instanceof Error ? err.message : String(err));
     } finally {
       setRunningBenchmark(false);
     }
   };
 
-  const pendingApprovalsCount = repairs.filter((r) => r.approval?.status === 'pending').length;
+  const navigateTo = useCallback((tab: NavKey) => {
+    setActiveTab(tab);
+    setMobileMenuOpen(false);
+  }, []);
 
-  return (
-    <div className="min-h-screen flex flex-col bg-[#F6F8FA] dark:bg-[#060A10] text-slate-900 dark:text-slate-100 rastrea-horizon">
-      {/* Editorial Top Masthead — Strict 3-Zone Single-Row Contract */}
-      <header className="sticky top-0 z-30 border-b border-[#D8E2EC]/80 dark:border-[#1A2638]/90 bg-[#F6F8FA]/85 dark:bg-[#060A10]/85 backdrop-blur-xl">
-        <div className="max-w-[1440px] mx-auto h-16 px-6 lg:px-10 flex items-center justify-between gap-8">
-          {/* Zone 1: Single Clean Brand Mark */}
-          <button
-            onClick={() => setActiveTab('overview')}
-            className="w-[176px] h-[54px] -ml-2.5 flex items-center justify-center overflow-hidden bg-transparent cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded-sm"
-            title="RASTREA — Autonomous Authorization Intelligence"
-          >
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isEditable =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.tagName === 'SELECT' ||
+        target?.isContentEditable;
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        setShortcutsOpen(false);
+        setHelpOpen(false);
+        return;
+      }
+
+      if (isEditable || e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (e.key === '?') {
+        e.preventDefault();
+        setHelpOpen(false);
+        setShortcutsOpen((prev) => !prev);
+        return;
+      }
+
+      if (e.key === '!') {
+        e.preventDefault();
+        setShortcutsOpen(false);
+        setHelpOpen((prev) => !prev);
+        return;
+      }
+
+      if (shortcutsOpen || helpOpen) return;
+
+      switch (e.key.toLowerCase()) {
+        case 'o':
+          e.preventDefault();
+          navigateTo('overview');
+          break;
+        case 'r':
+          e.preventDefault();
+          navigateTo('repositories');
+          break;
+        case 'i':
+        case 'n':
+          e.preventDefault();
+          navigateTo('investigations');
+          break;
+        case 'g':
+          e.preventDefault();
+          navigateTo('graph');
+          break;
+        case 'f':
+          e.preventDefault();
+          navigateTo('findings');
+          break;
+        case 'p':
+          e.preventDefault();
+          navigateTo('repairs');
+          break;
+        case 'v':
+          e.preventDefault();
+          navigateTo('verification');
+          break;
+        case 'a':
+          e.preventDefault();
+          navigateTo('audit');
+          break;
+        case 's':
+          e.preventDefault();
+          navigateTo('settings');
+          break;
+        case 't':
+          e.preventDefault();
+          toggleTheme();
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [shortcutsOpen, helpOpen, navigateTo, toggleTheme]);
+
+  const handleShortcutAction = (actionId: string) => {
+    setShortcutsOpen(false);
+    if (actionId === 'action:search') {
+      setSearchFocusSignal((n) => n + 1);
+    } else if (actionId === 'action:theme') {
+      toggleTheme();
+    } else if (actionId === 'action:help') {
+      setHelpOpen(true);
+    } else if (actionId === 'action:shortcuts') {
+      setShortcutsOpen(true);
+    } else if (actionId.startsWith('nav:')) {
+      navigateTo(actionId.slice(4) as NavKey);
+    }
+  };
+
+  const handleGlobalSearchSelect = (selection: GlobalSearchSelection) => {
+    if (selection.type === 'repository') {
+      setSelectedRepoId(selection.item.id);
+      navigateTo('repositories');
+    } else if (selection.type === 'finding') {
+      setSelectedRepoId(selection.item.repositoryId);
+      setSelectedFindingId(selection.item.id);
+      navigateTo('findings');
+    } else {
+      setSelectedRepoId(selection.item.repositoryId);
+      setActiveInvestigationId(selection.item.id);
+      navigateTo('investigations');
+    }
+  };
+
+  const pendingApprovalsCount = repairs.filter((r) => r.approval?.status === 'pending').length;
+  const activeRepo = repositories.find((r) => r.id === selectedRepoId);
+
+  const renderNavContent = () => (
+    <div className="flex flex-col h-full">
+      <div className="h-14 px-4 flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 shrink-0">
+        <button
+          onClick={() => navigateTo('overview')}
+          className="flex items-center justify-center bg-transparent cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-sm"
+          title="RASTREA"
+        >
+          <span className="w-[164px] h-[44px] flex items-center justify-center overflow-hidden">
             {!logoError ? (
               <img
                 src="/assets/aistudio/Rastrea_logo_321bd3b7.png"
                 alt="RASTREA"
                 referrerPolicy="no-referrer"
                 onError={() => setLogoError(true)}
-                className="w-[200px] max-w-none h-auto shrink-0 select-none dark:brightness-100 dark:contrast-100 dark:drop-shadow-none brightness-[0.82] contrast-125 drop-shadow-[0_0_1px_rgba(15,23,42,0.55)]"
+                className="w-[184px] max-w-none h-auto shrink-0 select-none brightness-[0.82] contrast-125 dark:brightness-100 dark:contrast-100"
               />
             ) : (
-              <span className="font-display font-bold tracking-wider text-base text-teal-500 whitespace-nowrap shrink-0">
+              <span className="font-display font-bold tracking-wider text-sm text-zinc-950 dark:text-white whitespace-nowrap">
                 RASTREA
               </span>
             )}
-          </button>
-
-          {/* Zone 2: 5 Primary Single-Line Text Links */}
-          <nav
-            aria-label="Primary sections"
-            className="hidden md:flex items-center gap-7 text-sm font-medium"
-          >
-            {PRIMARY_NAV.map((item) => {
-              const isActive = activeTab === item.key;
-              return (
-                <button
-                  key={item.key}
-                  onClick={() => setActiveTab(item.key)}
-                  className={`relative py-5 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:text-teal-400 ${
-                    isActive
-                      ? 'text-slate-950 dark:text-white font-semibold'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  {item.key === 'findings' && findings.length > 0 && (
-                    <span className="ml-1.5 font-mono tabular-nums text-[11px] text-teal-600 dark:text-teal-400">
-                      {findings.length}
-                    </span>
-                  )}
-                  {item.key === 'repairs' && pendingApprovalsCount > 0 && (
-                    <span className="ml-1.5 font-mono tabular-nums text-[11px] text-amber-600 dark:text-amber-400">
-                      {pendingApprovalsCount}
-                    </span>
-                  )}
-                  <span
-                    className={`absolute inset-x-0 -bottom-px h-[2px] transition-opacity duration-150 ${
-                      isActive
-                        ? 'opacity-100 bg-gradient-to-r from-cyan-400 via-teal-400 to-emerald-400'
-                        : 'opacity-0'
-                    }`}
-                  />
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Zone 3: Single Primary Action */}
-          <div className="flex items-center shrink-0">
-            <button
-              onClick={() => setActiveTab('investigations')}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-md bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white shadow-sm shadow-teal-950/20 transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Start Audit
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Secondary Atelier Workspace Dock (below header, handles secondary sections, mobile nav, offline & theme) */}
-      <div className="border-b border-[#D8E2EC]/70 dark:border-[#1A2638]/70 bg-white/60 dark:bg-[#090F18]/70 backdrop-blur-md">
-        <div className="max-w-[1440px] mx-auto px-6 lg:px-10 py-2.5 flex flex-wrap items-center justify-between gap-4">
-          {/* Mobile primary switcher + Desktop secondary studio tools */}
-          <div className="flex flex-wrap items-center gap-1 sm:gap-2">
-            <div className="flex md:hidden items-center gap-1 pr-2 mr-2 border-r border-[#D8E2EC] dark:border-[#1A2638]">
-              {PRIMARY_NAV.map((item) => (
-                <button
-                  key={item.key}
-                  onClick={() => setActiveTab(item.key)}
-                  className={`px-2.5 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
-                    activeTab === item.key
-                      ? 'bg-teal-500/15 text-teal-700 dark:text-teal-300'
-                      : 'text-slate-600 dark:text-slate-400'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-
-            {WORKBENCH_DOCK.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.key;
-              return (
-                <button
-                  key={item.key}
-                  onClick={() => setActiveTab(item.key)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    isActive
-                      ? 'bg-slate-900 text-white dark:bg-teal-500/15 dark:text-teal-300'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-white/5'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-2.5 shrink-0">
-            <PWAInstallButton />
-            <button
-              onClick={toggleTheme}
-              aria-label="Toggle color theme"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-[#D8E2EC] dark:border-[#1A2638] bg-white dark:bg-[#0B111B] hover:border-teal-500/50 text-slate-700 dark:text-slate-300 cursor-pointer transition-colors whitespace-nowrap shrink-0"
-            >
-              {theme === 'dark' ? (
-                <>
-                  <Sun className="w-3.5 h-3.5 text-amber-400" />
-                  <span className="hidden sm:inline">Light</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="w-3.5 h-3.5 text-teal-600" />
-                  <span className="hidden sm:inline">Dark</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
+          </span>
+        </button>
+        <button
+          onClick={() => setMobileMenuOpen(false)}
+          aria-label="Close navigation"
+          className="lg:hidden p-1.5 rounded-md text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+        >
+          <X className="w-4 h-4" />
+        </button>
       </div>
 
-      {/* Main Editorial Workspace Stage */}
-      <main className="flex-1 w-full max-w-[1440px] mx-auto px-6 lg:px-10 py-8 lg:py-10">
-        {loading ? (
-          <div className="space-y-6 animate-pulse">
-            <div className="h-10 w-96 bg-slate-200 dark:bg-[#101827] rounded-md" />
-            <div className="h-[360px] bg-slate-200 dark:bg-[#101827] rounded-xl" />
-          </div>
-        ) : (
-          <div key={activeTab} className="rastrea-settle">
-            {activeTab === 'overview' && (
-              <OverviewView
-                stats={stats}
-                sie={sie}
-                backendRuntime={backendRuntime}
-                geminiConfigured={geminiConfigured}
-                recentLogs={auditLogs}
-                latestBenchmark={latestBenchmark}
-                repositories={repositories}
-                findings={findings}
-                runningBenchmark={runningBenchmark}
-                onRunBenchmark={handleRunBenchmark}
-                onNavigate={(t) => setActiveTab(t as NavKey)}
-                onStartQuickInvestigation={handleQuickInvestigation}
-              />
-            )}
-            {activeTab === 'repositories' && (
-              <RepositoriesView
-                repositories={repositories}
-                selectedRepoId={selectedRepoId}
-                onSelectRepo={setSelectedRepoId}
-                onRefreshRepos={refreshAll}
-                onStartInvestigation={handleQuickInvestigation}
-              />
-            )}
-            {activeTab === 'investigations' && (
-              <InvestigationsView
-                repositories={repositories}
-                selectedRepoId={selectedRepoId}
-                onSelectRepo={setSelectedRepoId}
-                investigations={investigations}
-                activeInvestigationId={activeInvestigationId}
-                onSelectInvestigation={setActiveInvestigationId}
-                onInvestigationCreated={refreshAll}
-                onNavigate={(t) => setActiveTab(t as NavKey)}
-              />
-            )}
-            {activeTab === 'graph' && (
-              <AuthorizationGraphView
-                repositories={repositories}
-                selectedRepoId={selectedRepoId}
-                onSelectRepo={setSelectedRepoId}
-              />
-            )}
-            {activeTab === 'findings' && (
-              <FindingsView
-                findings={findings}
-                repositories={repositories}
-                onRefresh={refreshAll}
-                onNavigate={(t) => setActiveTab(t as NavKey)}
-              />
-            )}
-            {activeTab === 'repairs' && (
-              <RepairCenterView
-                repairs={repairs}
-                repositories={repositories}
-                onRefresh={refreshAll}
-                onNavigate={(t) => setActiveTab(t as NavKey)}
-              />
-            )}
-            {activeTab === 'verification' && (
-              <VerificationView
-                verifications={verifications}
-                repositories={repositories}
-                onRefresh={refreshAll}
-              />
-            )}
-            {activeTab === 'audit' && (
-              <AuditLogsView logs={auditLogs} onRefresh={refreshAll} />
-            )}
-            {activeTab === 'settings' && (
-              <SettingsView
-                theme={theme}
-                onToggleTheme={toggleTheme}
-                sie={sie}
-                backendRuntime={backendRuntime}
-                geminiConfigured={geminiConfigured}
-                onRefresh={refreshAll}
-              />
-            )}
-          </div>
-        )}
-      </main>
+      <nav aria-label="Primary navigation" className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.label} className="space-y-1">
+            <div className="px-2.5 pb-1 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+              {group.label}
+            </div>
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.key;
+              let count: number | null = null;
+              let countTone = 'text-zinc-500 dark:text-zinc-400';
 
-      {/* Quiet Editorial Footer */}
-      <footer className="border-t border-[#D8E2EC]/70 dark:border-[#1A2638]/70 mt-12">
-        <div className="max-w-[1440px] mx-auto px-6 lg:px-10 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-display font-semibold text-slate-800 dark:text-slate-200">
-              RASTREA
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>Cross-Layer Authorization Intelligence</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono">{backendRuntime}</span>
+              if (item.key === 'repositories' && repositories.length > 0) {
+                count = repositories.length;
+              } else if (item.key === 'findings' && findings.length > 0) {
+                count = findings.length;
+              } else if (item.key === 'repairs' && pendingApprovalsCount > 0) {
+                count = pendingApprovalsCount;
+                countTone = 'text-amber-600 dark:text-amber-400 font-medium';
+              }
+
+              return (
+                <button
+                  key={item.key}
+                  onClick={() => navigateTo(item.key)}
+                  className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 text-[13px] rounded-md transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                    isActive
+                      ? 'bg-zinc-100 dark:bg-zinc-800/90 text-zinc-950 dark:text-white font-medium'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100/70 dark:hover:bg-zinc-800/40'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <Icon
+                      className={`w-4 h-4 shrink-0 ${
+                        isActive ? 'text-blue-600 dark:text-blue-400' : 'text-zinc-400 dark:text-zinc-500'
+                      }`}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  {count !== null && (
+                    <span className={`font-mono tabular-nums text-[11px] shrink-0 ${countTone}`}>
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
-          <div className="flex items-center gap-5">
-            <button
-              onClick={() => setActiveTab('graph')}
-              className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors cursor-pointer"
-            >
-              Topology
-            </button>
-            <button
-              onClick={() => setActiveTab('audit')}
-              className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors cursor-pointer"
-            >
-              Audit Ledger
-            </button>
-            <button
-              onClick={() => setActiveTab('settings')}
-              className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors cursor-pointer"
-            >
-              Offline &amp; Runtime
-            </button>
-          </div>
+        ))}
+      </nav>
+
+      <div className="p-3 border-t border-zinc-200 dark:border-zinc-800 space-y-2 shrink-0">
+        <div className="flex items-center gap-2">
+          <button
+            onClick={toggleTheme}
+            aria-label="Toggle color theme"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 cursor-pointer transition-colors whitespace-nowrap"
+          >
+            {theme === 'dark' ? (
+              <>
+                <Sun className="w-3.5 h-3.5 text-amber-500" />
+                <span>Light Mode</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-3.5 h-3.5 text-zinc-700" />
+                <span>Dark Mode</span>
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShortcutsOpen(true)}
+            aria-label="Keyboard shortcuts"
+            title="Keyboard shortcuts (?)"
+            className="inline-flex items-center justify-center gap-1 px-2.5 py-2 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 cursor-pointer transition-colors shrink-0 whitespace-nowrap"
+          >
+            <Keyboard className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
+            <span className="font-mono text-[11px]">?</span>
+          </button>
         </div>
-      </footer>
+        <PWAInstallButton />
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen flex bg-zinc-50 dark:bg-[#09090B] text-zinc-950 dark:text-zinc-100">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:block w-[236px] shrink-0 border-r border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] sticky top-0 h-screen">
+        {renderNavContent()}
+      </aside>
+
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-black/50"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <aside className="relative w-[256px] max-w-[85vw] bg-white dark:bg-[#111114] border-r border-zinc-200 dark:border-zinc-800 h-full z-10">
+            {renderNavContent()}
+          </aside>
+        </div>
+      )}
+
+      {/* Workspace Column */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Top Contextual Breadcrumb Bar + Global Search */}
+        <header className="sticky top-0 z-30 h-14 px-4 sm:px-6 lg:px-8 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0 shrink-0">
+            <button
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open navigation"
+              className="lg:hidden p-2 -ml-2 rounded-md text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+            <div className="flex items-center gap-2 text-xs min-w-0">
+              <button
+                onClick={() => navigateTo('overview')}
+                className="font-display font-semibold text-zinc-900 dark:text-zinc-100 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                RASTREA
+              </button>
+              <span className="text-zinc-400" aria-hidden="true">
+                /
+              </span>
+              <span className="font-medium text-zinc-700 dark:text-zinc-300 truncate max-w-[140px] sm:max-w-none">
+                {SECTION_LABELS[activeTab]}
+              </span>
+              {activeRepo && activeTab !== 'overview' && (
+                <>
+                  <span className="hidden xl:inline text-zinc-400" aria-hidden="true">
+                    /
+                  </span>
+                  <span className="hidden xl:inline font-mono text-[11px] text-zinc-500 dark:text-zinc-400 truncate max-w-[180px]">
+                    {activeRepo.name}
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+
+          <GlobalHeaderSearch
+            repositories={repositories}
+            findings={findings}
+            investigations={investigations}
+            onSelect={handleGlobalSearchSelect}
+            focusSignal={searchFocusSignal}
+          />
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setHelpOpen(true)}
+              aria-label="How RASTREA works"
+              title="How it works"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] hover:bg-zinc-50 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <AlertCircle className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+              <span className="hidden md:inline">How it works</span>
+            </button>
+            <button
+              onClick={() => navigateTo('investigations')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Play className="w-3.5 h-3.5" />
+              New Audit
+            </button>
+          </div>
+        </header>
+
+        {/* Main Content Stage */}
+        <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          {actionError && (
+            <div className="mb-4 px-3.5 py-2.5 rounded-md bg-red-500/10 border border-red-500/30 text-xs text-red-600 dark:text-red-400 flex items-center justify-between gap-3">
+              <span>{actionError}</span>
+              <button
+                type="button"
+                onClick={() => setActionError(null)}
+                aria-label="Dismiss error"
+                className="p-0.5 hover:opacity-80 cursor-pointer shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+          {loading ? (
+            <div className="space-y-4">
+              <div className="h-8 w-56 bg-zinc-200 dark:bg-zinc-800 rounded-md" />
+              <div className="h-[320px] bg-zinc-200/70 dark:bg-zinc-900 rounded-lg border border-zinc-200 dark:border-zinc-800" />
+            </div>
+          ) : (
+            <div key={activeTab} className="rastrea-settle">
+              {activeTab === 'overview' && (
+                <OverviewView
+                  stats={stats}
+                  findingsTrend={findingsTrend}
+                  recentLogs={auditLogs}
+                  latestBenchmark={latestBenchmark}
+                  repositories={repositories}
+                  findings={findings}
+                  verifications={verifications}
+                  runningBenchmark={runningBenchmark}
+                  onRunBenchmark={handleRunBenchmark}
+                  onNavigate={(t) => setActiveTab(t as NavKey)}
+                  onStartQuickInvestigation={handleQuickInvestigation}
+                />
+              )}
+              {activeTab === 'repositories' && (
+                <RepositoriesView
+                  repositories={repositories}
+                  selectedRepoId={selectedRepoId}
+                  onSelectRepo={setSelectedRepoId}
+                  onRefreshRepos={refreshAll}
+                  onStartInvestigation={handleQuickInvestigation}
+                />
+              )}
+              {activeTab === 'investigations' && (
+                <InvestigationsView
+                  repositories={repositories}
+                  selectedRepoId={selectedRepoId}
+                  onSelectRepo={setSelectedRepoId}
+                  investigations={investigations}
+                  activeInvestigationId={activeInvestigationId}
+                  onSelectInvestigation={setActiveInvestigationId}
+                  onInvestigationCreated={refreshAll}
+                  onNavigate={(t) => setActiveTab(t as NavKey)}
+                />
+              )}
+              {activeTab === 'graph' && (
+                <AuthorizationGraphView
+                  repositories={repositories}
+                  selectedRepoId={selectedRepoId}
+                  onSelectRepo={setSelectedRepoId}
+                />
+              )}
+              {activeTab === 'findings' && (
+                <FindingsView
+                  findings={findings}
+                  repositories={repositories}
+                  selectedFindingId={selectedFindingId}
+                  onSelectFinding={setSelectedFindingId}
+                  onRefresh={refreshAll}
+                  onNavigate={(t) => setActiveTab(t as NavKey)}
+                />
+              )}
+              {activeTab === 'repairs' && (
+                <RepairCenterView
+                  repairs={repairs}
+                  repositories={repositories}
+                  onRefresh={refreshAll}
+                  onNavigate={(t) => setActiveTab(t as NavKey)}
+                />
+              )}
+              {activeTab === 'verification' && (
+                <VerificationView
+                  verifications={verifications}
+                  repositories={repositories}
+                  onRefresh={refreshAll}
+                />
+              )}
+              {activeTab === 'audit' && (
+                <AuditLogsView logs={auditLogs} onRefresh={refreshAll} />
+              )}
+              {activeTab === 'settings' && (
+                <SettingsView
+                  theme={theme}
+                  onToggleTheme={toggleTheme}
+                  sie={sie}
+                  backendRuntime={backendRuntime}
+                  onRefresh={refreshAll}
+                />
+              )}
+            </div>
+          )}
+        </main>
+
+        {/* Footer */}
+        <footer className="border-t border-zinc-200 dark:border-zinc-800 px-4 sm:px-6 lg:px-8 py-3">
+          <div className="max-w-[1360px] mx-auto flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="flex items-center gap-2">
+              <span className="font-display font-semibold text-zinc-800 dark:text-zinc-200">
+                RASTREA
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>Authorization Auditor</span>
+            </div>
+          </div>
+        </footer>
+      </div>
 
       <OfflineIndicator />
+      <HowItWorksModal
+        open={helpOpen}
+        onClose={() => setHelpOpen(false)}
+        onNavigate={(t) => navigateTo(t as NavKey)}
+      />
+      <KeyboardShortcutsModal
+        open={shortcutsOpen}
+        onClose={() => setShortcutsOpen(false)}
+        onTriggerAction={handleShortcutAction}
+      />
     </div>
   );
 }

@@ -23,6 +23,7 @@ const SECRET_PATTERNS: RegExp[] = [
   /ghp_[0-9A-Za-z]{20,}/g,
   /github_pat_[0-9A-Za-z_]{20,}/g,
   /xox[baprs]-[0-9A-Za-z-]{10,}/g,
+  /\bBearer\s+(?:sk-[A-Za-z0-9_-]{8,}|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9._-]+)/g,
   /-----BEGIN [A-Z ]+ PRIVATE KEY-----[\s\S]*?-----END [A-Z ]+ PRIVATE KEY-----/g,
   /(password|secret|api_key|apikey|token)\s*[:=]\s*["']([^"'\n]{8,})["']/gi,
 ];
@@ -33,6 +34,9 @@ export function redactSecrets(input: string): string {
     output = output.replace(pattern, (match, keyName?: string) => {
       if (keyName) {
         return `${keyName}: "[REDACTED_SECRET]"`;
+      }
+      if (match.toLowerCase().startsWith('bearer ')) {
+        return 'Bearer [REDACTED_SECRET]';
       }
       return '[REDACTED_SECRET]';
     });
@@ -59,31 +63,45 @@ export function resolveConfinedPath(baseDir: string, relOrTargetPath: string): s
 }
 
 export function validateSafeRepoUrl(rawUrl: string): URL {
+  const cleaned = rawUrl.trim();
   let parsed: URL;
   try {
-    parsed = new URL(rawUrl);
+    parsed = new URL(cleaned);
   } catch {
     throw new BlockedActionError('Invalid repository URL syntax.');
   }
   if (parsed.protocol !== 'https:') {
     throw new BlockedActionError('Only HTTPS Git repository URLs are permitted.');
   }
-  const host = parsed.hostname.toLowerCase();
-  const blockedHosts = ['localhost', '127.0.0.1', '0.0.0.0', '::1', '169.254.169.254'];
+  if (parsed.username || parsed.password) {
+    throw new BlockedActionError('Repository URLs with embedded credentials are not permitted.');
+  }
+  const host = parsed.hostname.toLowerCase().replace(/\.$/, '');
+  const blockedHosts = [
+    'localhost',
+    '127.0.0.1',
+    '0.0.0.0',
+    '::1',
+    '169.254.169.254',
+    'metadata.google.internal',
+    'metadata.goog',
+  ];
   if (
     blockedHosts.includes(host) ||
     host.startsWith('10.') ||
     host.startsWith('192.168.') ||
     /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
     host.endsWith('.local') ||
-    host.endsWith('.internal')
+    host.endsWith('.internal') ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.localdomain')
   ) {
     AuditService.log({
       repositoryId: null,
       actor: 'PermissionGuard',
       actionType: 'ssrf_blocked_url',
       resourceType: 'git_url',
-      resourceId: rawUrl,
+      resourceId: cleaned,
       decision: 'blocked',
       details: `Blocked private/loopback/metadata host in repository URL: ${host}`,
     });
@@ -222,16 +240,17 @@ export const AuditService = {
   },
 
   list(limit = 100, repositoryId?: string): AuditLog[] {
+    const safeLimit = Math.max(1, Math.min(500, Number.isFinite(limit) ? Math.trunc(limit) : 100));
     const db = getDb();
     const rows = repositoryId
       ? (db
           .prepare(
             `SELECT * FROM audit_logs WHERE repository_id = ? ORDER BY created_at DESC LIMIT ?`
           )
-          .all(repositoryId, limit) as Array<Record<string, unknown>>)
+          .all(repositoryId, safeLimit) as Array<Record<string, unknown>>)
       : (db
           .prepare(`SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT ?`)
-          .all(limit) as Array<Record<string, unknown>>);
+          .all(safeLimit) as Array<Record<string, unknown>>);
 
     return rows.map((r) => ({
       id: String(r.id),

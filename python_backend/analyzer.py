@@ -42,7 +42,7 @@ DEMO_FIXTURE_SPECS = [
     },
 ]
 
-SKIP_DIRS = {"node_modules", ".git", "dist", "build", ".next", ".schemalens", "__pycache__", ".venv", "venv"}
+SKIP_DIRS = {"node_modules", ".git", "dist", "build", ".next", ".rastrea", ".rastrea-tmp", ".schemalens", "__pycache__", ".venv", "venv"}
 ALLOWED_EXTS = {
     ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".sql", ".py", ".json", ".yaml", ".yml", ".md", ".prisma",
 }
@@ -144,7 +144,7 @@ class RepositoryService:
                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                         (
                             spec["id"],
-                            "org-schemalens-core",
+                            "org-rastrea-core",
                             spec["name"],
                             spec["description"],
                             "local_fixture",
@@ -197,12 +197,27 @@ class RepositoryService:
         derived = (custom_name or "").strip() or (re.sub(r"\.git$", "", tail[-1], flags=re.I) if tail else "git-repository")
         dest_dir = resolve_confined_path(REPOS_BASE_DIR, repo_id)
 
+        git_env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_ALLOW_PROTOCOL": "https"}
         subprocess.run(
-            ["git", "clone", "--depth", "1", safe_url, str(dest_dir)],
+            [
+                "git",
+                "clone",
+                "--depth",
+                "1",
+                "--single-branch",
+                "-c",
+                "protocol.allow=never",
+                "-c",
+                "protocol.https.allow=always",
+                "--",
+                safe_url,
+                str(dest_dir),
+            ],
             check=True,
             timeout=45,
             capture_output=True,
             text=True,
+            env=git_env,
         )
         branch = "main"
         try:
@@ -227,7 +242,7 @@ class RepositoryService:
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     repo_id,
-                    "org-schemalens-core",
+                    "org-rastrea-core",
                     derived,
                     f"External Git repository cloned from {parsed.scheme}://{parsed.netloc}{parsed.path}",
                     "git",
@@ -258,28 +273,52 @@ class RepositoryService:
         dest_dir = resolve_confined_path(REPOS_BASE_DIR, repo_id)
         dest_dir.mkdir(parents=True, exist_ok=True)
 
+        max_entries = 5000
+        max_uncompressed_bytes = 100 * 1024 * 1024
+        total_uncompressed = 0
         entries_count = 0
-        with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
-            infos = zf.infolist()
-            entries_count = len(infos)
-            for info in infos:
-                norm = info.filename.replace("\\", "/")
-                if "node_modules/" in norm or ".git/" in norm or norm.startswith("/"):
-                    continue
-                target = resolve_confined_path(dest_dir, norm)
-                if info.is_dir():
-                    target.mkdir(parents=True, exist_ok=True)
-                else:
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    with zf.open(info, "r") as src, open(target, "wb") as dst:
-                        dst.write(src.read())
+        try:
+            with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
+                infos = zf.infolist()
+                entries_count = len(infos)
+                if entries_count > max_entries:
+                    raise ValueError(f"ZIP archive exceeds maximum allowed file entries ({max_entries}).")
+                for info in infos:
+                    norm = info.filename.replace("\\", "/")
+                    if "node_modules/" in norm or ".git/" in norm or norm.startswith("/"):
+                        continue
+                    # Skip symlink entries encoded in POSIX external attributes
+                    is_symlink = ((info.external_attr >> 16) & 0o170000) == 0o120000
+                    if is_symlink:
+                        continue
+                    if info.file_size > max_uncompressed_bytes:
+                        raise ValueError("ZIP entry exceeds maximum allowed uncompressed file size (100MB).")
+                    target = resolve_confined_path(dest_dir, norm)
+                    if info.is_dir():
+                        target.mkdir(parents=True, exist_ok=True)
+                    else:
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        with zf.open(info, "r") as src, open(target, "wb") as dst:
+                            while True:
+                                chunk = src.read(65536)
+                                if not chunk:
+                                    break
+                                total_uncompressed += len(chunk)
+                                if total_uncompressed > max_uncompressed_bytes:
+                                    raise ValueError("ZIP archive total uncompressed content exceeds 100MB limit.")
+                                dst.write(chunk)
+        except Exception:
+            import shutil
+            shutil.rmtree(dest_dir, ignore_errors=True)
+            raise
 
         top_entries = list(dest_dir.iterdir())
         effective = dest_dir
-        if len(top_entries) == 1 and top_entries[0].is_dir():
+        if len(top_entries) == 1 and top_entries[0].is_dir() and not top_entries[0].is_symlink():
             effective = top_entries[0]
 
-        clean_name = re.sub(r"\.zip$", "", repo_name, flags=re.I).strip() or "Uploaded Repository"
+        safe_base_name = Path(repo_name or "uploaded-repo").name
+        clean_name = re.sub(r"\.zip$", "", safe_base_name, flags=re.I).strip() or "Uploaded Repository"
         with _db_lock:
             db = get_db()
             db.execute(
@@ -290,7 +329,7 @@ class RepositoryService:
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     repo_id,
-                    "org-schemalens-core",
+                    "org-rastrea-core",
                     clean_name,
                     "Local archive uploaded and extracted into isolated repository store",
                     "zip",
@@ -415,10 +454,12 @@ class IndexingService:
                 pass
 
         file_paths: list[Path] = []
-        for root, dirs, files in os.walk(base):
-            dirs[:] = sorted([d for d in dirs if d not in SKIP_DIRS])
+        for root, dirs, files in os.walk(base, followlinks=False):
+            dirs[:] = sorted([d for d in dirs if d not in SKIP_DIRS and not (Path(root) / d).is_symlink()])
             for fn in sorted(files):
                 p = Path(root) / fn
+                if p.is_symlink():
+                    continue
                 if p.suffix.lower() in ALLOWED_EXTS:
                     file_paths.append(p)
 

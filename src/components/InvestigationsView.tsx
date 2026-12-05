@@ -1,6 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { Play, CheckCircle2, Clock, AlertTriangle, Wrench, ArrowRight } from 'lucide-react';
+import {
+  Play,
+  CheckCircle2,
+  Clock,
+  AlertTriangle,
+  Wrench,
+  ArrowRight,
+  SearchCode,
+  ListChecks,
+} from 'lucide-react';
 import { api } from '../lib/api';
+import { HelpTip } from './HelpTip';
 import type {
   Investigation,
   InvestigationStep,
@@ -63,8 +73,10 @@ export const InvestigationsView: React.FC<InvestigationsViewProps> = ({
     setError(null);
     try {
       const created = await api.startInvestigation(selectedRepoId, objective.trim() || undefined);
-      setDetail(created);
-      onSelectInvestigation(created.investigation.id);
+      if (created?.investigation?.id) {
+        setDetail(created);
+        onSelectInvestigation(created.investigation.id);
+      }
       setObjective('');
       await onInvestigationCreated();
     } catch (err) {
@@ -75,31 +87,42 @@ export const InvestigationsView: React.FC<InvestigationsViewProps> = ({
   };
 
   return (
-    <div className="space-y-8">
-      <div className="border-b border-[#D8E2EC] dark:border-[#1A2638] pb-6">
-        <h1 className="font-display text-3xl font-semibold text-slate-950 dark:text-white tracking-tight">
-          Agentic Investigation Studio
-        </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5 max-w-2xl">
-          Multi-step autonomous auditing using controlled security tools, Superlinked SIE semantic retrieval, and deterministic cross-layer graph checks.
-        </p>
+    <div className="space-y-6">
+      <div className="flex items-start gap-3">
+        <div className="w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] flex items-center justify-center shrink-0 mt-0.5">
+          <SearchCode className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+        </div>
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="font-display text-xl font-semibold text-zinc-950 dark:text-white">
+              Investigations
+            </h1>
+            <HelpTip
+              title="Investigations"
+              description="Select a repository and click Start Investigation. RASTREA inspects routes, roles, UI checks, and database rules step by step and records every check."
+            />
+          </div>
+          <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+            Run automated permission audits on any repository.
+          </p>
+        </div>
       </div>
 
       {error && (
-        <div className="p-3.5 text-xs rounded-md bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400">
+        <div className="p-3 text-xs rounded-md bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400">
           {error}
         </div>
       )}
 
-      {/* Launch Investigation Studio Bar */}
+      {/* Launch Form */}
       <form
         onSubmit={handleRunInvestigation}
-        className="p-4 rounded-xl border border-[#D8E2EC] dark:border-[#1E2B3E] bg-white/80 dark:bg-[#0B111B]/80 backdrop-blur-sm flex flex-col lg:flex-row gap-3 items-stretch lg:items-center"
+        className="p-3.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] flex flex-col lg:flex-row gap-2.5 items-stretch lg:items-center"
       >
         <select
           value={selectedRepoId}
           onChange={(e) => onSelectRepo(e.target.value)}
-          className="px-3.5 py-2 text-xs rounded-md bg-slate-50 dark:bg-[#060A10] border border-[#D8E2EC] dark:border-[#1E2B3E] text-slate-900 dark:text-slate-100 lg:w-72"
+          className="px-3 py-2 text-xs rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-950 dark:text-zinc-100 lg:w-64"
         >
           {repositories.map((r) => (
             <option key={r.id} value={r.id}>
@@ -111,45 +134,46 @@ export const InvestigationsView: React.FC<InvestigationsViewProps> = ({
           type="text"
           value={objective}
           onChange={(e) => setObjective(e.target.value)}
-          placeholder="Audit objective (optional — defaults to full cross-layer authorization inspection)"
-          className="flex-1 px-3.5 py-2 text-xs rounded-md bg-slate-50 dark:bg-[#060A10] border border-[#D8E2EC] dark:border-[#1E2B3E] text-slate-900 dark:text-slate-100 focus:outline-none focus:border-teal-500"
+          placeholder="Audit objective (optional — defaults to full cross-layer authorization scan)"
+          className="flex-1 px-3 py-2 text-xs rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-950 dark:text-zinc-100 focus:outline-none focus:border-blue-500"
         />
         <button
           type="submit"
           disabled={running || !selectedRepoId}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2 text-xs font-semibold rounded-md bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 disabled:opacity-50 text-white whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Play className="w-3.5 h-3.5" />
-          {running ? 'Investigating...' : 'Run Agent Investigation'}
+          {running ? 'Running Audit...' : 'Start Investigation'}
         </button>
       </form>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Session History Rail */}
-        <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[#D8E2EC] dark:border-[#1A2638] pb-6 lg:pb-0 lg:pr-6">
-          <div className="pb-3 text-xs font-semibold text-slate-700 dark:text-slate-300 border-b border-[#D8E2EC] dark:border-[#1A2638]">
-            Investigation Runs ({investigations.length})
+      {/* Master-Detail Workspace Container */}
+      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-zinc-200 dark:divide-zinc-800 overflow-hidden">
+        {/* Session List */}
+        <div className="lg:col-span-4 flex flex-col">
+          <div className="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 bg-zinc-50/70 dark:bg-zinc-900/40">
+            Audit History ({investigations.length})
           </div>
           {investigations.length === 0 ? (
-            <div className="py-6 text-xs text-slate-500 dark:text-slate-400">
-              No investigations executed yet. Launch one above to inspect agent reasoning and tool calls.
+            <div className="p-6 text-xs text-zinc-500">
+              No investigations recorded yet. Start one above to inspect trace steps and tool calls.
             </div>
           ) : (
-            <div className="divide-y divide-[#D8E2EC] dark:divide-[#1A2638]">
+            <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
               {investigations.map((inv) => {
-                const isSelected = inv.id === detail?.investigation.id;
+                const isSelected = inv.id === detail?.investigation?.id;
                 return (
                   <button
                     key={inv.id}
                     onClick={() => onSelectInvestigation(inv.id)}
-                    className={`w-full text-left py-4 px-3 -mx-1 rounded-md transition-colors cursor-pointer ${
+                    className={`w-full text-left px-4 py-3.5 transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-teal-500/10 dark:bg-teal-500/12'
-                        : 'hover:bg-slate-100/70 dark:hover:bg-white/[0.025]'
+                        ? 'bg-blue-50/80 dark:bg-blue-500/10'
+                        : 'hover:bg-zinc-50 dark:hover:bg-zinc-900/50'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
+                      <span className="text-xs font-semibold text-zinc-950 dark:text-zinc-100 truncate">
                         {inv.title}
                       </span>
                       <span
@@ -164,7 +188,7 @@ export const InvestigationsView: React.FC<InvestigationsViewProps> = ({
                         {inv.status}
                       </span>
                     </div>
-                    <div className="mt-1.5 text-[11px] font-mono tabular-nums text-slate-500 flex flex-wrap gap-2">
+                    <div className="mt-1 text-[11px] font-mono tabular-nums text-zinc-500 flex flex-wrap gap-1.5">
                       <span>{inv.agentModel}</span>
                       <span>·</span>
                       <span>{inv.sieMode}</span>
@@ -182,96 +206,96 @@ export const InvestigationsView: React.FC<InvestigationsViewProps> = ({
           )}
         </div>
 
-        {/* Execution Plan & Tool Telemetry Dossier */}
-        <div className="lg:col-span-8 space-y-8">
-          {detail ? (
+        {/* Execution Trace Detail */}
+        <div className="lg:col-span-8 p-5 space-y-6">
+          {detail?.investigation ? (
             <>
-              <div className="space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-[#D8E2EC] dark:border-[#1A2638] pb-5">
-                  <div>
-                    <h2 className="font-display text-xl font-semibold text-slate-950 dark:text-white">
-                      {detail.investigation.title}
-                    </h2>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
-                      {detail.investigation.objective}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      onClick={() => onNavigate('findings')}
-                      className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-medium rounded-md border border-[#D8E2EC] dark:border-[#1E2B3E] hover:border-teal-500/60 text-slate-700 dark:text-slate-200 cursor-pointer whitespace-nowrap"
-                    >
-                      Findings <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      onClick={() => onNavigate('repairs')}
-                      className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-semibold rounded-md bg-teal-600 hover:bg-teal-500 text-white cursor-pointer whitespace-nowrap"
-                    >
-                      Review Approvals <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-zinc-800">
+                <div>
+                  <h2 className="font-display text-base font-semibold text-zinc-950 dark:text-white">
+                    {detail.investigation.title}
+                  </h2>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
+                    {detail.investigation.objective}
+                  </p>
                 </div>
-
-                {detail.investigation.errorMessage && (
-                  <div className="p-3.5 rounded-md bg-red-500/10 border border-red-500/30 text-xs text-red-600 dark:text-red-400">
-                    Agent Error: {detail.investigation.errorMessage}
-                  </div>
-                )}
-
-                {/* Execution Steps Timeline */}
-                <div className="space-y-3">
-                  <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                    Execution Plan Steps
-                  </div>
-                  <div className="divide-y divide-[#D8E2EC] dark:divide-[#1A2638] border-y border-[#D8E2EC] dark:border-[#1A2638]">
-                    {detail.steps.map((step) => (
-                      <div key={step.id} className="py-3.5 flex items-start justify-between gap-4">
-                        <div className="flex items-start gap-3">
-                          {step.status === 'completed' ? (
-                            <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
-                          ) : step.status === 'failed' ? (
-                            <AlertTriangle className="w-4 h-4 text-red-500 mt-0.5 shrink-0" />
-                          ) : (
-                            <Clock className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
-                          )}
-                          <div>
-                            <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                              {String(step.stepOrder).padStart(2, '0')}. {step.title}
-                            </div>
-                            <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
-                              {step.reasoning || step.description}
-                            </div>
-                          </div>
-                        </div>
-                        <span className="text-[11px] font-mono text-slate-500 shrink-0">
-                          {step.status}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    onClick={() => onNavigate('findings')}
+                    className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 cursor-pointer whitespace-nowrap"
+                  >
+                    Findings <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => onNavigate('repairs')}
+                    className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 text-white cursor-pointer whitespace-nowrap"
+                  >
+                    Review Repairs <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
 
-              {/* Controlled Tool Executions */}
-              <div className="space-y-3">
-                <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                  Controlled Tool Executions ({detail.tools.length})
+              {detail.investigation.errorMessage && (
+                <div className="p-3 rounded-md bg-red-500/10 border border-red-500/30 text-xs text-red-600 dark:text-red-400">
+                  Error: {detail.investigation.errorMessage}
                 </div>
-                <div className="divide-y divide-[#D8E2EC] dark:divide-[#1A2638] border-y border-[#D8E2EC] dark:border-[#1A2638]">
+              )}
+
+              {/* Execution Steps */}
+              <div className="space-y-2.5">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                  <ListChecks className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                  Execution Plan
+                </div>
+                <div className="border border-zinc-200 dark:border-zinc-800 rounded-md divide-y divide-zinc-200 dark:divide-zinc-800">
+                  {detail.steps.map((step) => (
+                    <div key={step.id} className="px-4 py-3 flex items-start justify-between gap-4">
+                      <div className="flex items-start gap-2.5">
+                        {step.status === 'completed' ? (
+                          <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
+                        ) : step.status === 'failed' ? (
+                          <AlertTriangle className="w-4 h-4 text-red-500 mt-0.5 shrink-0" />
+                        ) : (
+                          <Clock className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
+                        )}
+                        <div>
+                          <div className="text-xs font-medium text-zinc-950 dark:text-zinc-100">
+                            {step.stepOrder}. {step.title}
+                          </div>
+                          <div className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5 leading-relaxed">
+                            {step.reasoning || step.description}
+                          </div>
+                        </div>
+                      </div>
+                      <span className="text-[11px] font-mono text-zinc-500 shrink-0">
+                        {step.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Tool Invocations */}
+              <div className="space-y-2.5">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                  <Wrench className="w-3.5 h-3.5 text-zinc-500" />
+                  Tool Executions ({detail.tools.length})
+                </div>
+                <div className="border border-zinc-200 dark:border-zinc-800 rounded-md divide-y divide-zinc-200 dark:divide-zinc-800">
                   {detail.tools.map((tool) => {
                     const isOpen = expandedToolId === tool.id;
                     return (
-                      <div key={tool.id} className="py-3 text-xs">
+                      <div key={tool.id} className="px-4 py-3 text-xs">
                         <button
                           onClick={() => setExpandedToolId(isOpen ? null : tool.id)}
                           className="w-full flex items-center justify-between gap-3 text-left cursor-pointer"
                         >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <Wrench className="w-3.5 h-3.5 text-teal-500 shrink-0" />
-                            <span className="font-mono font-medium text-slate-900 dark:text-slate-100">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Wrench className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                            <span className="font-mono font-medium text-zinc-950 dark:text-zinc-100">
                               {tool.toolName}
                             </span>
-                            <span className="text-slate-500 dark:text-slate-400 truncate">
+                            <span className="text-zinc-500 dark:text-zinc-400 truncate">
                               — {tool.resultSummary}
                             </span>
                           </div>
@@ -285,15 +309,15 @@ export const InvestigationsView: React.FC<InvestigationsViewProps> = ({
                             >
                               {tool.status}
                             </span>
-                            <span className="text-slate-500">{tool.durationMs}ms</span>
+                            <span className="text-zinc-500">{tool.durationMs}ms</span>
                           </div>
                         </button>
                         {isOpen && (
-                          <div className="mt-3 space-y-2 pl-6">
-                            <div className="text-[11px] font-mono text-slate-500">
+                          <div className="mt-3 space-y-2 pl-5">
+                            <div className="text-[11px] font-mono text-zinc-500">
                               Args: {tool.argumentsJson}
                             </div>
-                            <pre className="p-3 rounded-md bg-slate-900 dark:bg-[#04070B] border border-[#1E2B3E] text-[11px] font-mono overflow-x-auto max-h-60 text-slate-200">
+                            <pre className="p-3 rounded-md bg-[#0D1017] border border-zinc-800 text-xs leading-5 font-mono overflow-x-auto max-h-60 text-zinc-200">
                               {tool.resultJson}
                             </pre>
                           </div>
@@ -305,8 +329,13 @@ export const InvestigationsView: React.FC<InvestigationsViewProps> = ({
               </div>
             </>
           ) : (
-            <div className="py-12 text-center text-sm text-slate-500">
-              Select an investigation or click &quot;Run Agent Investigation&quot; to begin.
+            <div className="py-12 text-center space-y-2.5">
+              <div className="w-10 h-10 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 flex items-center justify-center mx-auto">
+                <SearchCode className="w-4 h-4 text-zinc-500" />
+              </div>
+              <div className="text-xs text-zinc-500">
+                Select an investigation or click Start Investigation above.
+              </div>
             </div>
           )}
         </div>

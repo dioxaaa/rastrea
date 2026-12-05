@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ipaddress
 import re
+import socket
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -24,6 +25,7 @@ SECRET_PATTERNS: list[re.Pattern[str]] = [
     re.compile(r"ghp_[0-9A-Za-z]{20,}"),
     re.compile(r"github_pat_[0-9A-Za-z_]{20,}"),
     re.compile(r"xox[baprs]-[0-9A-Za-z-]{10,}"),
+    re.compile(r"\bBearer\s+(?:sk-[A-Za-z0-9_-]{8,}|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9._-]+)"),
     re.compile(r"-----BEGIN [A-Z ]+ PRIVATE KEY-----[\s\S]*?-----END [A-Z ]+ PRIVATE KEY-----"),
     re.compile(r'(password|secret|api_key|apikey|token)\s*[:=]\s*["\']([^"\'\n]{8,})["\']', re.IGNORECASE),
 ]
@@ -35,6 +37,8 @@ def redact_secrets(text: str) -> str:
         def _repl(match: re.Match[str]) -> str:
             if match.lastindex and match.lastindex >= 1:
                 return f'{match.group(1)}: "[REDACTED_SECRET]"'
+            if match.group(0).lower().startswith("bearer "):
+                return "Bearer [REDACTED_SECRET]"
             return "[REDACTED_SECRET]"
         output = pattern.sub(_repl, output)
     return output
@@ -104,17 +108,18 @@ class AuditService:
 
     @staticmethod
     def list(limit: int = 100, repository_id: str | None = None) -> list[dict[str, Any]]:
+        safe_limit = max(1, min(500, int(limit)))
         with _db_lock:
             db = get_db()
             if repository_id:
                 rows = db.execute(
                     "SELECT * FROM audit_logs WHERE repository_id = ? ORDER BY created_at DESC LIMIT ?",
-                    (repository_id, limit),
+                    (repository_id, safe_limit),
                 ).fetchall()
             else:
                 rows = db.execute(
                     "SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT ?",
-                    (limit,),
+                    (safe_limit,),
                 ).fetchall()
             return [
                 {
@@ -149,16 +154,55 @@ def resolve_confined_path(base_dir: str | Path, rel_or_target: str) -> Path:
     return resolved_target
 
 
+def _is_disallowed_ip(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    return bool(
+        ip_obj.is_private
+        or ip_obj.is_loopback
+        or ip_obj.is_link_local
+        or ip_obj.is_reserved
+        or ip_obj.is_multicast
+        or ip_obj.is_unspecified
+        or not ip_obj.is_global
+    )
+
+
 def validate_safe_repo_url(raw_url: str) -> str:
-    parsed = urlparse(raw_url.strip())
+    cleaned = raw_url.strip()
+    if not cleaned or any(ord(ch) < 32 or ch.isspace() for ch in cleaned):
+        raise BlockedActionError("Repository URL contains invalid whitespace or control characters.")
+
+    parsed = urlparse(cleaned)
     if parsed.scheme != "https" or not parsed.netloc:
         raise BlockedActionError("Only HTTPS Git repository URLs are permitted.")
-    host = (parsed.hostname or "").lower()
-    blocked_hosts = {"localhost", "127.0.0.1", "0.0.0.0", "::1", "169.254.169.254"}
+    if parsed.username or parsed.password:
+        AuditService.log(
+            repository_id=None,
+            actor="PermissionGuard",
+            action_type="credential_url_blocked",
+            resource_type="git_url",
+            resource_id="[REDACTED_URL]",
+            decision="blocked",
+            details="Blocked Git repository URL containing embedded userinfo credentials.",
+        )
+        raise BlockedActionError("Repository URLs with embedded credentials are not permitted.")
+
+    host = (parsed.hostname or "").lower().rstrip(".")
+    if not host:
+        raise BlockedActionError("Repository URL must specify a valid hostname.")
+
+    blocked_hosts = {
+        "localhost",
+        "127.0.0.1",
+        "0.0.0.0",
+        "::1",
+        "169.254.169.254",
+        "metadata.google.internal",
+        "metadata.goog",
+    }
     is_private_ip = False
     try:
         ip_obj = ipaddress.ip_address(host)
-        is_private_ip = ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_link_local or ip_obj.is_reserved
+        is_private_ip = _is_disallowed_ip(ip_obj)
     except ValueError:
         is_private_ip = False
 
@@ -170,18 +214,44 @@ def validate_safe_repo_url(raw_url: str) -> str:
         or re.match(r"^172\.(1[6-9]|2\d|3[0-1])\.", host)
         or host.endswith(".local")
         or host.endswith(".internal")
+        or host.endswith(".localhost")
+        or host.endswith(".localdomain")
     ):
         AuditService.log(
             repository_id=None,
             actor="PermissionGuard",
             action_type="ssrf_blocked_url",
             resource_type="git_url",
-            resource_id=raw_url,
+            resource_id=cleaned,
             decision="blocked",
             details=f"Blocked private/loopback/metadata host in repository URL: {host}",
         )
         raise BlockedActionError(f"Blocked private or loopback host: {host}")
-    return raw_url.strip()
+
+    # Defense against DNS rebinding / nip.io style aliases resolving to private IPs
+    try:
+        addr_infos = socket.getaddrinfo(host, parsed.port or 443, type=socket.SOCK_STREAM)
+        for info in addr_infos:
+            resolved_ip = info[4][0].split("%")[0]
+            try:
+                ip_obj = ipaddress.ip_address(resolved_ip)
+                if _is_disallowed_ip(ip_obj):
+                    AuditService.log(
+                        repository_id=None,
+                        actor="PermissionGuard",
+                        action_type="ssrf_blocked_dns",
+                        resource_type="git_url",
+                        resource_id=cleaned,
+                        decision="blocked",
+                        details=f"Blocked host {host} resolving to non-global IP {resolved_ip}",
+                    )
+                    raise BlockedActionError(f"Blocked host resolving to private or loopback address: {host}")
+            except ValueError:
+                continue
+    except socket.gaierror:
+        pass
+
+    return cleaned
 
 
 class PermissionGuard:

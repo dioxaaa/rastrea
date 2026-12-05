@@ -1,6 +1,16 @@
 import React, { useState } from 'react';
-import { Check, X, Play, ShieldCheck } from 'lucide-react';
+import {
+  Check,
+  X,
+  Play,
+  ShieldCheck,
+  Wrench,
+  FileDiff,
+  FlaskConical,
+  AlertTriangle,
+} from 'lucide-react';
 import { api } from '../lib/api';
+import { HelpTip } from './HelpTip';
 import type { RepairPlan, Repository, VerificationRun } from '../../shared/types';
 
 interface RepairCenterViewProps {
@@ -57,13 +67,13 @@ export const RepairCenterView: React.FC<RepairCenterViewProps> = ({
 
   const renderUnifiedDiff = (diffText: string) => {
     return diffText.split(/\r?\n/).map((line, i) => {
-      let cls = 'text-slate-300';
+      let cls = 'text-zinc-300';
       if (line.startsWith('+') && !line.startsWith('+++')) {
         cls = 'bg-emerald-500/15 text-emerald-300';
       } else if (line.startsWith('-') && !line.startsWith('---')) {
         cls = 'bg-red-500/15 text-red-300';
       } else if (line.startsWith('@@')) {
-        cls = 'text-teal-400';
+        cls = 'text-blue-400';
       }
       return (
         <div key={i} className={`px-3.5 py-0.5 whitespace-pre ${cls}`}>
@@ -74,25 +84,36 @@ export const RepairCenterView: React.FC<RepairCenterViewProps> = ({
   };
 
   return (
-    <div className="space-y-8">
-      <div className="border-b border-[#D8E2EC] dark:border-[#1A2638] pb-6">
-        <h1 className="font-display text-3xl font-semibold text-slate-950 dark:text-white tracking-tight">
-          Patch Atelier &amp; Human Gate
-        </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5 max-w-2xl">
-          Inspect unified or side-by-side diffs and generated regression tests, record explicit human approval, and apply changes exclusively inside an isolated sandbox copy.
-        </p>
+    <div className="space-y-6">
+      <div className="flex items-start gap-3">
+        <div className="w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] flex items-center justify-center shrink-0 mt-0.5">
+          <Wrench className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+        </div>
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="font-display text-xl font-semibold text-zinc-950 dark:text-white">
+              Repairs &amp; Approvals
+            </h1>
+            <HelpTip
+              title="Repairs & Approvals"
+              description="Nothing changes without your approval. Review the proposed code diff here, click Approve, and then run the fix in an isolated sandbox copy."
+            />
+          </div>
+          <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+            Approve fixes and test them in a sandbox.
+          </p>
+        </div>
       </div>
 
       {error && (
-        <div className="p-3.5 text-xs rounded-md bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400">
+        <div className="p-3 text-xs rounded-md bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400">
           {error}
         </div>
       )}
 
       {lastVerification && (
         <div
-          className={`p-4 rounded-xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+          className={`p-3.5 rounded-lg border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
             lastVerification.status === 'passed'
               ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
               : 'bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-300'
@@ -114,29 +135,34 @@ export const RepairCenterView: React.FC<RepairCenterViewProps> = ({
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[#D8E2EC] dark:border-[#1A2638] pb-6 lg:pb-0 lg:pr-6">
-          <div className="pb-3 text-xs font-semibold text-slate-700 dark:text-slate-300 border-b border-[#D8E2EC] dark:border-[#1A2638]">
+      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-zinc-200 dark:divide-zinc-800 overflow-hidden">
+        <div className="lg:col-span-4 flex flex-col">
+          <div className="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 bg-zinc-50/70 dark:bg-zinc-900/40">
             Repair Plans ({repairs.length})
           </div>
           {repairs.length === 0 ? (
-            <div className="py-6 text-xs text-slate-500">
-              No repair plans generated yet. Run an investigation or generate a patch from Findings.
+            <div className="p-8 text-center space-y-2.5">
+              <div className="w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 flex items-center justify-center mx-auto">
+                <Wrench className="w-4 h-4 text-zinc-500" />
+              </div>
+              <div className="text-xs text-zinc-500">
+                No repair plans generated yet. Run an investigation or generate a patch from Findings.
+              </div>
             </div>
           ) : (
-            <div className="divide-y divide-[#D8E2EC] dark:divide-[#1A2638]">
+            <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
               {repairs.map((plan) => (
                 <button
                   key={plan.id}
                   onClick={() => setSelectedId(plan.id)}
-                  className={`w-full text-left py-4 px-3 -mx-1 rounded-md transition-colors cursor-pointer ${
+                  className={`w-full text-left px-4 py-3.5 transition-colors cursor-pointer ${
                     selected?.id === plan.id
-                      ? 'bg-teal-500/10 dark:bg-teal-500/12'
-                      : 'hover:bg-slate-100/70 dark:hover:bg-white/[0.025]'
+                      ? 'bg-blue-50/80 dark:bg-blue-500/10'
+                      : 'hover:bg-zinc-50 dark:hover:bg-zinc-900/50'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
-                    <span className="text-slate-500">{repoName(plan.repositoryId)}</span>
+                    <span className="text-zinc-500">{repoName(plan.repositoryId)}</span>
                     <span
                       className={
                         plan.status === 'applied'
@@ -144,17 +170,17 @@ export const RepairCenterView: React.FC<RepairCenterViewProps> = ({
                           : plan.status === 'rejected'
                           ? 'text-red-600 dark:text-red-400'
                           : plan.status === 'approved'
-                          ? 'text-teal-700 dark:text-teal-400'
+                          ? 'text-blue-600 dark:text-blue-400'
                           : 'text-amber-600 dark:text-amber-400'
                       }
                     >
                       {plan.status}
                     </span>
                   </div>
-                  <div className="mt-1.5 text-sm font-medium text-slate-900 dark:text-slate-100">
+                  <div className="mt-1 text-xs font-semibold text-zinc-950 dark:text-zinc-100">
                     {plan.title}
                   </div>
-                  <div className="mt-1.5 text-[11px] font-mono text-slate-500">
+                  <div className="mt-1 text-[11px] font-mono text-zinc-500">
                     {plan.patches?.length || 0} file(s) · Approval: {plan.approval?.status || 'pending'}
                   </div>
                 </button>
@@ -163,56 +189,59 @@ export const RepairCenterView: React.FC<RepairCenterViewProps> = ({
           )}
         </div>
 
-        <div className="lg:col-span-8 space-y-6">
+        <div className="lg:col-span-8 p-5 space-y-5">
           {selected ? (
-            <div className="space-y-6">
-              <div className="border-b border-[#D8E2EC] dark:border-[#1A2638] pb-5 space-y-3">
+            <div className="space-y-5">
+              <div className="pb-4 border-b border-zinc-200 dark:border-zinc-800 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="font-display text-xl font-semibold text-slate-950 dark:text-white">
+                  <h2 className="font-display text-base font-semibold text-zinc-950 dark:text-white">
                     {selected.title}
                   </h2>
-                  <div className="flex items-center gap-1 p-1 rounded-md bg-slate-200/70 dark:bg-[#0B111B] border border-[#D8E2EC] dark:border-[#1E2B3E]">
+                  <div className="flex items-center gap-1 p-1 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                     <button
                       onClick={() => setDiffMode('unified')}
-                      className={`px-3 py-1 text-xs rounded cursor-pointer whitespace-nowrap ${
+                      className={`px-2.5 py-1 text-xs rounded cursor-pointer whitespace-nowrap ${
                         diffMode === 'unified'
-                          ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-medium shadow-sm'
-                          : 'text-slate-500'
+                          ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 font-medium shadow-xs'
+                          : 'text-zinc-500'
                       }`}
                     >
-                      Unified Diff
+                      Unified
                     </button>
                     <button
                       onClick={() => setDiffMode('side-by-side')}
-                      className={`px-3 py-1 text-xs rounded cursor-pointer whitespace-nowrap ${
+                      className={`px-2.5 py-1 text-xs rounded cursor-pointer whitespace-nowrap ${
                         diffMode === 'side-by-side'
-                          ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-medium shadow-sm'
-                          : 'text-slate-500'
+                          ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 font-medium shadow-xs'
+                          : 'text-zinc-500'
                       }`}
                     >
                       Side-by-Side
                     </button>
                   </div>
                 </div>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
                   {selected.summary}
                 </p>
-                <div className="text-xs text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-md p-3">
-                  <strong>Risk &amp; Side-Effect Assessment:</strong> {selected.riskNotes}
+                <div className="text-xs text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-md p-3 flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <div>
+                    <strong>Risk Assessment:</strong> {selected.riskNotes}
+                  </div>
                 </div>
               </div>
 
-              {/* Human Approval Gate */}
-              <div className="rounded-xl border border-[#D8E2EC] dark:border-[#1E2B3E] p-4 bg-white/80 dark:bg-[#0B111B]/80 space-y-3">
+              {/* Human Approval Bar */}
+              <div className="rounded-md border border-zinc-200 dark:border-zinc-800 p-4 bg-zinc-50/60 dark:bg-zinc-900/40 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2 font-semibold text-slate-800 dark:text-slate-200">
-                    <ShieldCheck className="w-4 h-4 text-teal-500" />
-                    Human Approval Gate — Status:{' '}
+                  <div className="flex items-center gap-2 font-semibold text-zinc-900 dark:text-zinc-100">
+                    <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                    Approval Gate —{' '}
                     <span className="font-mono uppercase">{selected.approval?.status || 'missing'}</span>
                   </div>
                   {selected.approval?.decidedBy && (
-                    <span className="font-mono text-[11px] text-slate-500">
-                      Decided by {selected.approval.decidedBy}
+                    <span className="font-mono text-[11px] text-zinc-500">
+                      Reviewed by {selected.approval.decidedBy}
                     </span>
                   )}
                 </div>
@@ -223,8 +252,8 @@ export const RepairCenterView: React.FC<RepairCenterViewProps> = ({
                       type="text"
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
-                      placeholder="Reviewer justification / approval note (optional)"
-                      className="flex-1 px-3 py-2 text-xs rounded-md bg-slate-50 dark:bg-[#060A10] border border-[#D8E2EC] dark:border-[#1E2B3E] text-slate-900 dark:text-slate-100"
+                      placeholder="Reviewer note (optional)"
+                      className="flex-1 px-3 py-2 text-xs rounded-md bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-950 dark:text-zinc-100 focus:outline-none focus:border-blue-500"
                     />
                     <button
                       onClick={() => handleDecision(selected.approval!.id, 'approved')}
@@ -232,7 +261,7 @@ export const RepairCenterView: React.FC<RepairCenterViewProps> = ({
                       className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer whitespace-nowrap"
                     >
                       <Check className="w-3.5 h-3.5" />
-                      Approve Patch
+                      Approve
                     </button>
                     <button
                       onClick={() => handleDecision(selected.approval!.id, 'rejected')}
@@ -246,57 +275,62 @@ export const RepairCenterView: React.FC<RepairCenterViewProps> = ({
                 )}
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                  <div className="text-[11px] text-slate-500 font-mono">
+                  <div className="text-[11px] text-zinc-500 font-mono">
                     {selected.isolatedWorkspacePath
-                      ? `Isolated Workspace: ${selected.isolatedWorkspacePath}`
-                      : 'Original repository remains untouched until isolated execution.'}
+                      ? `Sandbox: ${selected.isolatedWorkspacePath}`
+                      : 'Source repository stays unmodified until isolated test verification.'}
                   </div>
                   <button
                     onClick={() => handleApplyAndVerify(selected.id)}
                     disabled={busy || selected.approval?.status === 'rejected'}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-md bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white cursor-pointer whitespace-nowrap"
                   >
                     <Play className="w-3.5 h-3.5" />
-                    {busy ? 'Applying & Testing...' : 'Apply in Isolated Workspace & Run Tests'}
+                    {busy ? 'Applying & Testing...' : 'Apply in Sandbox & Run Tests'}
                   </button>
                 </div>
               </div>
 
-              {/* Code Diff Canvas */}
+              {/* Code Diffs */}
               <div className="space-y-4">
                 {(selected.patches || []).map((patch) => (
                   <div
                     key={patch.id}
-                    className="rounded-xl overflow-hidden border border-[#D8E2EC] dark:border-[#1E2B3E] bg-white dark:bg-[#05080E]"
+                    className="rounded-md overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0D1017]"
                   >
-                    <div className="px-4 py-2.5 bg-slate-50 dark:bg-[#0B111B] border-b border-[#D8E2EC] dark:border-[#1E2B3E] flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="font-mono font-medium text-slate-900 dark:text-slate-100">
+                    <div className="px-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="inline-flex items-center gap-1.5 font-mono font-medium text-zinc-950 dark:text-zinc-100">
+                        {patch.isRegressionTest ? (
+                          <FlaskConical className="w-3.5 h-3.5 text-emerald-500" />
+                        ) : (
+                          <FileDiff className="w-3.5 h-3.5 text-blue-500" />
+                        )}
                         {patch.filePath}
                       </span>
-                      <span className="text-[11px] font-mono text-slate-500">
+                      <span className="text-[11px] font-mono text-zinc-500">
                         {patch.isRegressionTest ? 'Regression Test' : 'Production Fix'} · {patch.changeType}
                       </span>
                     </div>
-                    <div className="px-4 py-2.5 text-xs text-slate-600 dark:text-slate-400 border-b border-[#D8E2EC] dark:border-[#1E2B3E]">
+                    <div className="px-3.5 py-2 text-xs text-zinc-600 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-900/40">
                       {patch.rationale}
                     </div>
                     {diffMode === 'unified' ? (
-                      <div className="text-[11px] font-mono overflow-x-auto py-2.5 bg-[#04070B]">
+                      <div className="text-xs leading-5 font-mono overflow-x-auto py-2.5 bg-[#0D1017]">
                         {renderUnifiedDiff(patch.unifiedDiff)}
                       </div>
                     ) : (
-                      <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#1E2B3E] text-[11px] font-mono bg-[#04070B]">
+                      <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-zinc-800 text-xs leading-5 font-mono bg-[#0D1017]">
                         <div className="p-3.5 overflow-x-auto">
-                          <div className="text-[10px] uppercase text-red-400 mb-2 font-semibold">
+                          <div className="text-[11px] text-red-400 mb-2 font-semibold">
                             Original
                           </div>
-                          <pre className="text-slate-400">{patch.originalContent}</pre>
+                          <pre className="text-zinc-400">{patch.originalContent}</pre>
                         </div>
                         <div className="p-3.5 overflow-x-auto">
-                          <div className="text-[10px] uppercase text-emerald-400 mb-2 font-semibold">
+                          <div className="text-[11px] text-emerald-400 mb-2 font-semibold">
                             Proposed
                           </div>
-                          <pre className="text-slate-200">{patch.proposedContent}</pre>
+                          <pre className="text-zinc-200">{patch.proposedContent}</pre>
                         </div>
                       </div>
                     )}
@@ -305,8 +339,13 @@ export const RepairCenterView: React.FC<RepairCenterViewProps> = ({
               </div>
             </div>
           ) : (
-            <div className="py-12 text-center text-sm text-slate-500">
-              Select a repair plan to inspect diffs and record human approval.
+            <div className="py-12 text-center space-y-2.5">
+              <div className="w-10 h-10 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 flex items-center justify-center mx-auto">
+                <Wrench className="w-4 h-4 text-zinc-500" />
+              </div>
+              <div className="text-xs text-zinc-500">
+                Select a repair plan to review diffs and test patches.
+              </div>
             </div>
           )}
         </div>

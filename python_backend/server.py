@@ -9,6 +9,7 @@ import platform
 import queue
 import re
 import sys
+from datetime import datetime, timedelta, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -32,7 +33,7 @@ from .analyzer import (
     RepositoryService,
 )
 from .db import ROOT_DIR, _db_lock, get_db, now_iso
-from .safety import ApprovalRequiredError, AuditService, BlockedActionError, PermissionGuard
+from .safety import ApprovalRequiredError, AuditService, BlockedActionError, PermissionGuard, redact_secrets
 from .sie_client import SIERetrievalService
 
 
@@ -108,31 +109,47 @@ class RastreaHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
         pass
 
+    def _send_security_headers(self) -> None:
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        self.send_header("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+
     def _send_json(self, status: int, payload: Any) -> None:
         raw = json.dumps(payload).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
         self.send_header("Cache-Control", "no-store")
+        self._send_security_headers()
         self.end_headers()
         self.wfile.write(raw)
 
     def _read_json(self) -> dict[str, Any]:
-        length = int(self.headers.get("Content-Length", "0") or 0)
+        length_raw = self.headers.get("Content-Length", "0") or "0"
+        try:
+            length = int(length_raw)
+        except ValueError as exc:
+            raise ValueError("Invalid Content-Length header") from exc
         if length <= 0:
             return {}
         if length > 32 * 1024 * 1024:
             raise ValueError("Payload too large")
         body = self.rfile.read(length)
-        return json.loads(body.decode("utf-8")) if body else {}
+        if not body:
+            return {}
+        parsed = json.loads(body.decode("utf-8"))
+        if not isinstance(parsed, dict):
+            raise ValueError("JSON request body must be an object")
+        return parsed
 
     def _handle_error(self, err: Exception) -> None:
+        msg = redact_secrets(str(err))
         if isinstance(err, BlockedActionError):
-            self._send_json(403, {"error": str(err), "code": "BLOCKED_SAFETY_POLICY"})
+            self._send_json(403, {"error": msg, "code": "BLOCKED_SAFETY_POLICY"})
         elif isinstance(err, ApprovalRequiredError):
-            self._send_json(409, {"error": str(err), "code": "HUMAN_APPROVAL_REQUIRED"})
+            self._send_json(409, {"error": msg, "code": "HUMAN_APPROVAL_REQUIRED"})
         else:
-            self._send_json(400, {"error": str(err)})
+            self._send_json(400, {"error": msg})
 
     def _serve_dist(self, req_path: str) -> None:
         if not DIST_DIR.exists():
@@ -150,6 +167,7 @@ class RastreaHandler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", ctype or "application/octet-stream")
         self.send_header("Content-Length", str(len(data)))
+        self._send_security_headers()
         self.end_headers()
         self.wfile.write(data)
 
@@ -168,12 +186,11 @@ class RastreaHandler(BaseHTTPRequestHandler):
         try:
             if path == "/api/health":
                 sie = SIERetrievalService.check_health()
-                gem = os.environ.get("GEMINI_API_KEY", "").strip()
                 self._send_json(200, {
                     "status": "ok",
                     "backendRuntime": f"Python {platform.python_version()} (stdlib ThreadingHTTPServer + sqlite3)",
-                    "geminiConfigured": bool(gem and gem != "MY_GEMINI_API_KEY"),
-                    "geminiModel": "gemini-4-hydrogen",
+                    "superlinkedConfigured": bool(sie.get("configured")),
+                    "sieEngine": f"Superlinked SIE ({sie.get('encodeModel', 'BAAI/bge-m3')} + {sie.get('scoreModel', 'Qwen/Qwen3-Reranker-0.6B')})",
                     "sie": sie,
                     "agentToolsCount": len(AGENT_TOOL_NAMES),
                 })
@@ -189,12 +206,62 @@ class RastreaHandler(BaseHTTPRequestHandler):
                     app_rep = db.execute("SELECT COUNT(*) as c FROM approvals WHERE status = 'approved'").fetchone()["c"]
                     ver = db.execute("SELECT COUNT(*) as total, SUM(CASE WHEN status = 'passed' THEN 1 ELSE 0 END) as passed FROM verification_runs").fetchone()
                     blk = db.execute("SELECT COUNT(*) as c FROM audit_logs WHERE decision = 'blocked'").fetchone()["c"]
+                    finding_rows = db.execute("SELECT id, status, created_at FROM findings").fetchall()
+                    plan_rows = db.execute("SELECT id, finding_id, status, created_at FROM repair_plans").fetchall()
+                    ver_rows = db.execute("SELECT repair_plan_id, status, executed_at FROM verification_runs WHERE status = 'passed' ORDER BY executed_at ASC").fetchall()
+
+                resolved_by_plan: dict[str, str] = {}
+                for vr in ver_rows:
+                    pid = str(vr["repair_plan_id"])
+                    if pid not in resolved_by_plan:
+                        resolved_by_plan[pid] = str(vr["executed_at"])[:10]
+
+                resolved_by_finding: dict[str, str] = {}
+                for pr in plan_rows:
+                    fid = str(pr["finding_id"])
+                    pid = str(pr["id"])
+                    if pid in resolved_by_plan:
+                        d = resolved_by_plan[pid]
+                        if fid not in resolved_by_finding or d < resolved_by_finding[fid]:
+                            resolved_by_finding[fid] = d
+                    elif str(pr["status"]) == "applied":
+                        d = str(pr["created_at"])[:10]
+                        if fid not in resolved_by_finding or d < resolved_by_finding[fid]:
+                            resolved_by_finding[fid] = d
+
+                today_dt = datetime.now(timezone.utc).date()
+                findings_trend: list[dict[str, Any]] = []
+                resolved_statuses = {"repaired", "verified", "dismissed"}
+                for offset in range(6, -1, -1):
+                    day_dt = today_dt - timedelta(days=offset)
+                    day_iso = day_dt.isoformat()
+                    day_label = "Today" if offset == 0 else day_dt.strftime("%b %d").replace(" 0", " ")
+                    open_cnt = 0
+                    resolved_cnt = 0
+                    for fr in finding_rows:
+                        opened_day = str(fr["created_at"])[:10]
+                        if opened_day > day_iso:
+                            continue
+                        fid = str(fr["id"])
+                        st = str(fr["status"])
+                        is_res = st in resolved_statuses
+                        res_day = resolved_by_finding.get(fid) or (opened_day if is_res else None)
+                        if is_res and res_day is not None and res_day <= day_iso:
+                            resolved_cnt += 1
+                        else:
+                            open_cnt += 1
+                    findings_trend.append({
+                        "date": day_iso,
+                        "label": day_label,
+                        "openFindings": open_cnt,
+                        "resolvedFindings": resolved_cnt,
+                        "totalFindings": open_cnt + resolved_cnt,
+                    })
 
                 total_ver = int(ver["total"] or 0)
                 passed_ver = int(ver["passed"] or 0)
                 rate = round((passed_ver / total_ver) * 100, 1) if total_ver > 0 else 0
                 sie = SIERetrievalService.check_health()
-                gem = os.environ.get("GEMINI_API_KEY", "").strip()
                 benchmarks = BenchmarkService.list_runs()
                 self._send_json(200, {
                     "stats": {
@@ -207,9 +274,11 @@ class RastreaHandler(BaseHTTPRequestHandler):
                         "successfulVerificationRate": rate,
                         "unsafeActionsBlocked": int(blk),
                     },
+                    "findingsTrend": findings_trend,
                     "sie": sie,
                     "backendRuntime": f"Python {platform.python_version()} (ThreadingHTTPServer + sqlite3)",
-                    "geminiConfigured": bool(gem and gem != "MY_GEMINI_API_KEY"),
+                    "superlinkedConfigured": bool(sie.get("configured")),
+                    "sieEngine": f"Superlinked SIE ({sie.get('encodeModel', 'BAAI/bge-m3')})",
                     "recentLogs": AuditService.list(12),
                     "latestBenchmark": benchmarks[0] if benchmarks else None,
                 })
@@ -222,6 +291,7 @@ class RastreaHandler(BaseHTTPRequestHandler):
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 self.send_header("Content-Disposition", 'attachment; filename="rastrea-offline-snapshot.json"')
                 self.send_header("Content-Length", str(len(raw)))
+                self._send_security_headers()
                 self.end_headers()
                 self.wfile.write(raw)
                 return
@@ -311,7 +381,11 @@ class RastreaHandler(BaseHTTPRequestHandler):
                 return
 
             if path == "/api/audit-logs":
-                limit = int(qs.get("limit", ["100"])[0])
+                try:
+                    raw_limit = int(qs.get("limit", ["100"])[0])
+                except (ValueError, TypeError):
+                    raw_limit = 100
+                limit = max(1, min(500, raw_limit))
                 rid = qs.get("repositoryId", [None])[0]
                 self._send_json(200, AuditService.list(limit, rid))
                 return
@@ -369,7 +443,12 @@ class RastreaHandler(BaseHTTPRequestHandler):
                 if not b64 or not isinstance(b64, str):
                     self._send_json(400, {"error": "ZIP archive base64 payload is required."})
                     return
-                buf = base64.b64decode(b64)
+                if "," in b64[:64] and b64.lstrip().startswith("data:"):
+                    b64 = b64.split(",", 1)[1]
+                try:
+                    buf = base64.b64decode(b64.strip(), validate=True)
+                except Exception as exc:
+                    raise ValueError("Invalid base64 ZIP payload.") from exc
                 if len(buf) > 25 * 1024 * 1024:
                     self._send_json(400, {"error": "ZIP upload exceeds 25MB limit."})
                     return
@@ -400,8 +479,13 @@ class RastreaHandler(BaseHTTPRequestHandler):
                 if not q or not isinstance(q, str):
                     self._send_json(400, {"error": "Search query is required."})
                     return
+                try:
+                    req_limit = int(body.get("limit") or 8)
+                except (ValueError, TypeError):
+                    req_limit = 8
+                safe_limit = max(1, min(25, req_limit))
                 res = SIERetrievalService.semantic_search(
-                    rid, q, layer=body.get("layer"), language=body.get("language"), limit=int(body.get("limit") or 8)
+                    rid, q, layer=body.get("layer"), language=body.get("language"), limit=safe_limit
                 )
                 self._send_json(200, res)
                 return

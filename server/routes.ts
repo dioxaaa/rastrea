@@ -7,20 +7,20 @@ import { AuthorizationGraphService } from './services/authorizationGraphService.
 import { InvestigationAgent, subscribeInvestigationStream, AGENT_TOOL_NAMES } from './services/investigationAgent.ts';
 import { FindingService } from './services/findingService.ts';
 import { ApprovalService, RepairService, VerificationService } from './services/repairVerificationService.ts';
-import { AuditService, ApprovalRequiredError, BlockedActionError, PermissionGuard } from './services/safetyService.ts';
+import { AuditService, ApprovalRequiredError, BlockedActionError, PermissionGuard, redactSecrets } from './services/safetyService.ts';
 import { BenchmarkService } from './services/benchmarkService.ts';
 import type { AuthLayer, OverviewStats } from '../shared/types.ts';
 
 function handleError(res: Response, err: unknown): void {
   if (err instanceof BlockedActionError) {
-    res.status(403).json({ error: err.message, code: 'BLOCKED_SAFETY_POLICY' });
+    res.status(403).json({ error: redactSecrets(err.message), code: 'BLOCKED_SAFETY_POLICY' });
     return;
   }
   if (err instanceof ApprovalRequiredError) {
-    res.status(409).json({ error: err.message, code: 'HUMAN_APPROVAL_REQUIRED' });
+    res.status(409).json({ error: redactSecrets(err.message), code: 'HUMAN_APPROVAL_REQUIRED' });
     return;
   }
-  const msg = err instanceof Error ? err.message : String(err);
+  const msg = redactSecrets(err instanceof Error ? err.message : String(err));
   res.status(400).json({ error: msg });
 }
 
@@ -31,8 +31,8 @@ export function createApiRouter(): Router {
     const sie = await SIERetrievalService.checkHealth();
     res.json({
       status: 'ok',
-      geminiConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
-      geminiModel: 'gemini-4-hydrogen',
+      superlinkedConfigured: sie.configured,
+      sieEngine: `Superlinked SIE (${sie.encodeModel} + ${sie.scoreModel})`,
       sie,
       agentToolsCount: AGENT_TOOL_NAMES.length,
     });
@@ -100,7 +100,8 @@ export function createApiRouter(): Router {
     res.json({
       stats,
       sie,
-      geminiConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
+      superlinkedConfigured: sie.configured,
+      sieEngine: `Superlinked SIE (${sie.encodeModel})`,
       recentLogs,
       latestBenchmark: benchmarks[0] || null,
     });
@@ -345,7 +346,8 @@ export function createApiRouter(): Router {
 
   // Audit Logs & Safety Policy Probe
   router.get('/audit-logs', (req: Request, res: Response) => {
-    const limit = req.query.limit ? Number(req.query.limit) : 100;
+    const parsed = req.query.limit ? Number(req.query.limit) : 100;
+    const limit = Math.max(1, Math.min(500, Number.isFinite(parsed) ? Math.trunc(parsed) : 100));
     const repositoryId = typeof req.query.repositoryId === 'string' ? req.query.repositoryId : undefined;
     res.json(AuditService.list(limit, repositoryId));
   });

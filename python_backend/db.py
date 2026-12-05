@@ -8,8 +8,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT_DIR = Path(os.getcwd()).resolve()
-DATA_DIR = ROOT_DIR / ".schemalens"
-DB_PATH = DATA_DIR / "schemalens.db"
+DATA_DIR = ROOT_DIR / ".rastrea"
+DB_PATH = DATA_DIR / "rastrea.db"
 
 _db_lock = threading.RLock()
 _conn: sqlite3.Connection | None = None
@@ -354,7 +354,15 @@ def get_db() -> sqlite3.Connection:
         if _conn is not None:
             return _conn
         DATA_DIR.mkdir(parents=True, exist_ok=True)
+        try:
+            os.chmod(DATA_DIR, 0o700)
+        except OSError:
+            pass
         conn = sqlite3.connect(str(DB_PATH), check_same_thread=False, isolation_level=None)
+        try:
+            os.chmod(DB_PATH, 0o600)
+        except OSError:
+            pass
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA journal_mode = WAL;")
         conn.execute("PRAGMA foreign_keys = ON;")
@@ -387,10 +395,10 @@ def _seed_defaults(conn: sqlite3.Connection) -> None:
     row = conn.execute("SELECT COUNT(*) as c FROM organizations").fetchone()
     if row["c"] == 0:
         now = now_iso()
-        org_id = "org-schemalens-core"
+        org_id = "org-rastrea-core"
         conn.execute(
             "INSERT INTO organizations (id, name, slug, created_at) VALUES (?, ?, ?, ?)",
-            (org_id, "RASTREA Security Engineering", "schemalens-core", now),
+            (org_id, "RASTREA Security Engineering", "rastrea-core", now),
         )
         conn.execute(
             "INSERT INTO users (id, organization_id, email, name, role, created_at) VALUES (?, ?, ?, ?, ?, ?)",

@@ -9,7 +9,7 @@ import type { Repository, RepositoryVersion, IndexedFile, CodeSymbol } from '../
 
 const execFileAsync = promisify(execFile);
 
-const REPOS_BASE_DIR = path.resolve(process.cwd(), '.schemalens', 'repos');
+const REPOS_BASE_DIR = path.resolve(process.cwd(), '.rastrea', 'repos');
 const FIXTURES_DIR = path.resolve(process.cwd(), 'fixtures');
 
 function mapRepositoryRow(row: Record<string, unknown>): Repository {
@@ -82,7 +82,7 @@ export const RepositoryService = {
           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         ).run(
           spec.id,
-          'org-schemalens-core',
+          'org-rastrea-core',
           spec.name,
           spec.description,
           'local_fixture',
@@ -148,10 +148,15 @@ export const RepositoryService = {
 
     const destDir = resolveConfinedPath(REPOS_BASE_DIR, repoId);
 
-    await execFileAsync('git', ['clone', '--depth', '1', parsedUrl.toString(), destDir], {
-      timeout: 45000,
-      maxBuffer: 1024 * 1024 * 4,
-    });
+    await execFileAsync(
+      'git',
+      ['clone', '--depth', '1', '--single-branch', '-c', 'protocol.allow=never', '-c', 'protocol.https.allow=always', '--', parsedUrl.toString(), destDir],
+      {
+        timeout: 45000,
+        maxBuffer: 1024 * 1024 * 4,
+        env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_ALLOW_PROTOCOL: 'https' },
+      }
+    );
 
     let branchName = 'main';
     try {
@@ -171,7 +176,7 @@ export const RepositoryService = {
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).run(
       repoId,
-      'org-schemalens-core',
+      'org-rastrea-core',
       derivedName,
       `External Git repository cloned from ${parsedUrl.origin}${parsedUrl.pathname}`,
       'git',
@@ -205,7 +210,13 @@ export const RepositoryService = {
 
     const zip = new AdmZip(zipBuffer);
     const entries = zip.getEntries();
+    if (entries.length > 5000) {
+      fs.rmSync(destDir, { recursive: true, force: true });
+      throw new Error('ZIP archive exceeds maximum allowed file entries (5000).');
+    }
 
+    let totalUncompressed = 0;
+    const maxUncompressed = 100 * 1024 * 1024;
     for (const entry of entries) {
       const normalizedEntry = entry.entryName.replace(/\\/g, '/');
       if (
@@ -219,8 +230,14 @@ export const RepositoryService = {
       if (entry.isDirectory) {
         fs.mkdirSync(targetPath, { recursive: true });
       } else {
+        const data = entry.getData();
+        totalUncompressed += data.length;
+        if (totalUncompressed > maxUncompressed) {
+          fs.rmSync(destDir, { recursive: true, force: true });
+          throw new Error('ZIP archive exceeds 100MB uncompressed size limit.');
+        }
         fs.mkdirSync(path.dirname(targetPath), { recursive: true });
-        fs.writeFileSync(targetPath, entry.getData());
+        fs.writeFileSync(targetPath, data);
       }
     }
 
@@ -229,14 +246,14 @@ export const RepositoryService = {
     let effectivePath = destDir;
     if (topEntries.length === 1) {
       const candidate = path.join(destDir, topEntries[0]);
-      if (fs.statSync(candidate).isDirectory()) {
+      if (fs.lstatSync(candidate).isDirectory()) {
         effectivePath = candidate;
       }
     }
 
     const db = getDb();
     const now = new Date().toISOString();
-    const cleanName = repoName.replace(/\.zip$/i, '').trim() || 'Uploaded Repository';
+    const cleanName = path.basename(repoName || 'uploaded-repo').replace(/\.zip$/i, '').trim() || 'Uploaded Repository';
 
     db.prepare(
       `INSERT INTO repositories (
@@ -246,7 +263,7 @@ export const RepositoryService = {
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).run(
       repoId,
-      'org-schemalens-core',
+      'org-rastrea-core',
       cleanName,
       `Local archive uploaded and extracted into isolated repository store`,
       'zip',

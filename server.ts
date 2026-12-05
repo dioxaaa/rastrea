@@ -1,4 +1,5 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
+dotenv.config({ override: true });
 import express, { type Request, type Response } from 'express';
 import http from 'node:http';
 import path from 'node:path';
@@ -92,15 +93,18 @@ function proxyToPython(req: Request, res: Response): void {
 
   proxyReq.on('error', (err) => {
     if (!res.headersSent) {
+      const safeMsg = err.message.replace(/sk-sie-[A-Za-z0-9_-]{8,}/g, '[REDACTED_SECRET]');
       res.status(502).json({
-        error: `Python backend unreachable: ${err.message}`,
+        error: `Python backend unreachable: ${safeMsg}`,
         offlineHint: 'Browser offline cache remains available.',
       });
     }
   });
 
-  req.on('close', () => {
-    proxyReq.destroy();
+  res.on('close', () => {
+    if (!res.writableEnded) {
+      proxyReq.destroy();
+    }
   });
 
   if (bodyBuf) {
@@ -123,10 +127,25 @@ async function startServer() {
   await waitForPythonReady();
 
   const app = express();
+  app.disable('x-powered-by');
   const httpServer = http.createServer(app);
   const PORT = Number(process.env.PORT || 3000);
 
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+    next();
+  });
+
   app.use(express.json({ limit: '30mb' }));
+  app.use((err: unknown, _req: Request, res: Response, next: (e?: unknown) => void) => {
+    if (err instanceof SyntaxError && 'body' in err) {
+      res.status(400).json({ error: 'Invalid JSON request body.' });
+      return;
+    }
+    next(err);
+  });
 
   // Proxy all /api requests (including SSE streams) to Python 3.11 backend
   app.use('/api', proxyToPython);

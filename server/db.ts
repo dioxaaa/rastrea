@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
-const DATA_DIR = path.resolve(process.cwd(), '.schemalens');
-const DB_PATH = path.join(DATA_DIR, 'schemalens.db');
+const DATA_DIR = path.resolve(process.cwd(), '.rastrea');
+const DB_PATH = path.join(DATA_DIR, 'rastrea.db');
 
 let dbInstance: DatabaseSync | null = null;
 
@@ -388,11 +388,11 @@ function seedDefaults(db: DatabaseSync): void {
   const orgCount = db.prepare('SELECT COUNT(*) as c FROM organizations').get() as { c: number };
   if (orgCount.c === 0) {
     const now = new Date().toISOString();
-    const orgId = 'org-schemalens-core';
+    const orgId = 'org-rastrea-core';
     db.prepare('INSERT INTO organizations (id, name, slug, created_at) VALUES (?, ?, ?, ?)').run(
       orgId,
       'RASTREA Security Engineering',
-      'schemalens-core',
+      'rastrea-core',
       now
     );
 

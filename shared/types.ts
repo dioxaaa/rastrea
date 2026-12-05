@@ -342,3 +342,11 @@ export interface OverviewStats {
   successfulVerificationRate: number;
   unsafeActionsBlocked: number;
 }
+
+export interface FindingsTrendPoint {
+  date: string;
+  label: string;
+  openFindings: number;
+  resolvedFindings: number;
+  totalFindings: number;
+}

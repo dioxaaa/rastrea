@@ -1,5 +1,20 @@
 import React, { useState } from 'react';
-import { RefreshCw, Sun, Moon, HardDriveDownload, Trash2, Terminal } from 'lucide-react';
+import {
+  RefreshCw,
+  Sun,
+  Moon,
+  HardDriveDownload,
+  Trash2,
+  Terminal,
+  SlidersHorizontal,
+  Cpu,
+  CheckCircle2,
+  ShieldCheck,
+  ShieldBan,
+  Wifi,
+  WifiOff,
+} from 'lucide-react';
+import sandboxVaultImg from '../assets/images/sandbox_verification_vault_1796375083428.jpg';
 import { api } from '../lib/api';
 import { offlineStore } from '../lib/offlineStore';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
@@ -11,7 +26,6 @@ interface SettingsViewProps {
   onToggleTheme: () => void;
   sie: SIEHealthStatus | null;
   backendRuntime?: string;
-  geminiConfigured: boolean;
   onRefresh: () => Promise<void>;
 }
 
@@ -20,7 +34,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onToggleTheme,
   sie,
   backendRuntime,
-  geminiConfigured,
   onRefresh,
 }) => {
   const isOnline = useOnlineStatus();
@@ -30,6 +43,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [liveSie, setLiveSie] = useState<SIEHealthStatus | null>(sie);
   const [cacheStats, setCacheStats] = useState(() => offlineStore.getCacheSummary());
+  const [imgError, setImgError] = useState(false);
 
   const handleCheckSie = async () => {
     setChecking(true);
@@ -52,7 +66,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       setSyncMessage(
         result.mode === 'live_sie'
           ? `Synced ${result.vectorsIndexed} symbols across ${result.repositoriesSynced} repositories via Superlinked SIE.`
-          : result.error || 'SIE connection unavailable; repositories remain on local fallback vectors.'
+          : result.error || 'SIE connection unavailable; repositories remain on local vector adapter.'
       );
       await onRefresh();
     } catch (err) {
@@ -80,126 +94,147 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const currentSie = liveSie || sie;
 
   return (
-    <div className="space-y-10">
-      <div className="border-b border-[#D8E2EC] dark:border-[#1A2638] pb-6">
-        <h1 className="font-display text-3xl font-semibold text-slate-950 dark:text-white tracking-tight">
-          Runtime Diagnostics, Offline &amp; Governance
-        </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5 max-w-2xl">
-          Inspect Python 3.11 + Superlinked SIE runtime health, install RASTREA locally as an offline PWA, export snapshots to your device, and review enforced safety boundaries.
-        </p>
+    <div className="space-y-6">
+      <div className="flex items-start gap-3">
+        <div className="w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] flex items-center justify-center shrink-0 mt-0.5">
+          <SlidersHorizontal className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+        </div>
+        <div>
+          <h1 className="font-display text-xl font-semibold text-zinc-950 dark:text-white">
+            Settings &amp; Runtime
+          </h1>
+          <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+            Runtime health, offline cache, and safety rules.
+          </p>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        {/* Python & Superlinked SIE Diagnostics */}
-        <div className="lg:col-span-7 space-y-6">
-          <div className="flex items-center justify-between border-b border-[#D8E2EC] dark:border-[#1A2638] pb-4">
-            <div>
-              <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-white">
-                Inference &amp; Theme Environment
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Dark-first obsidian architectural studio with high-contrast light mode.
-              </p>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Runtime & SIE */}
+        <div className="lg:col-span-7 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] divide-y divide-zinc-200 dark:divide-zinc-800">
+          <div className="p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-md bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700/70 flex items-center justify-center shrink-0">
+                {theme === 'dark' ? (
+                  <Moon className="w-4 h-4 text-blue-400" />
+                ) : (
+                  <Sun className="w-4 h-4 text-amber-500" />
+                )}
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold text-zinc-950 dark:text-white">
+                  Appearance
+                </h2>
+                <p className="text-xs text-zinc-500 mt-0.5">
+                  Switch dark or light theme.
+                </p>
+              </div>
             </div>
             <button
               onClick={onToggleTheme}
-              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-md border border-[#D8E2EC] dark:border-[#1E2B3E] bg-white dark:bg-[#0B111B] hover:border-teal-500/60 text-slate-800 dark:text-slate-200 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 cursor-pointer whitespace-nowrap"
             >
-              {theme === 'dark' ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-teal-600" />}
-              {theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              {theme === 'dark' ? (
+                <Sun className="w-3.5 h-3.5 text-amber-500" />
+              ) : (
+                <Moon className="w-3.5 h-3.5 text-zinc-700" />
+              )}
+              {theme === 'dark' ? 'Switch to Light' : 'Switch to Dark'}
             </button>
           </div>
 
-          <div className="space-y-4 text-xs">
+          <div className="p-4 space-y-4 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-semibold text-slate-900 dark:text-slate-100">
-                Python Backend &amp; Superlinked SIE Diagnostics
-              </h3>
+              <div className="flex items-center gap-2">
+                <Cpu className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                <h3 className="text-sm font-semibold text-zinc-950 dark:text-white">
+                  Python &amp; Superlinked SIE
+                </h3>
+              </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={handleSyncAllSie}
                   disabled={syncing || checking || !isOnline}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white cursor-pointer whitespace-nowrap"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
-                  {syncing ? 'Syncing Vectors...' : 'Re-index All with SIE'}
+                  {syncing ? 'Syncing...' : 'Sync SIE Vectors'}
                 </button>
                 <button
                   onClick={handleCheckSie}
                   disabled={checking || syncing || !isOnline}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-[#D8E2EC] dark:border-[#1E2B3E] hover:border-teal-500/60 disabled:opacity-50 text-slate-700 dark:text-slate-200 cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-50 text-zinc-800 dark:text-zinc-200 cursor-pointer whitespace-nowrap"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${checking ? 'animate-spin' : ''}`} />
-                  Test SIE Connection
+                  Test Connection
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-white dark:bg-[#0B111B] border border-[#D8E2EC] dark:border-[#1E2B3E] font-mono text-[11px]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 font-mono text-[11px]">
               <div className="sm:col-span-2">
-                <span className="text-slate-500">Backend Runtime:</span>{' '}
-                <span className="text-teal-700 dark:text-teal-300">
+                <span className="text-zinc-500">Backend Runtime:</span>{' '}
+                <span className="text-zinc-900 dark:text-zinc-200">
                   {backendRuntime || 'Python 3.11 (ThreadingHTTPServer + sqlite3)'}
                 </span>
               </div>
               <div>
-                <span className="text-slate-500">Endpoint:</span>{' '}
-                <span className="text-slate-800 dark:text-slate-200">{currentSie?.baseUrl}</span>
+                <span className="text-zinc-500">Endpoint:</span>{' '}
+                <span className="text-zinc-800 dark:text-zinc-200">{currentSie?.baseUrl}</span>
               </div>
               <div>
-                <span className="text-slate-500">Mode:</span>{' '}
-                <span className={currentSie?.mode === 'live_sie' ? 'text-emerald-500' : 'text-amber-500'}>
+                <span className="text-zinc-500">Mode:</span>{' '}
+                <span className={currentSie?.mode === 'live_sie' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}>
                   {currentSie?.mode}
                 </span>
               </div>
               <div>
-                <span className="text-slate-500">Encode Model:</span>{' '}
-                <span className="text-slate-800 dark:text-slate-200">{currentSie?.encodeModel}</span>
+                <span className="text-zinc-500">Encode Model:</span>{' '}
+                <span className="text-zinc-800 dark:text-zinc-200">{currentSie?.encodeModel}</span>
               </div>
               <div>
-                <span className="text-slate-500">Score Model:</span>{' '}
-                <span className="text-slate-800 dark:text-slate-200">{currentSie?.scoreModel}</span>
+                <span className="text-zinc-500">Score Model:</span>{' '}
+                <span className="text-zinc-800 dark:text-zinc-200">{currentSie?.scoreModel}</span>
               </div>
               {currentSie?.vectorStats && (
                 <>
                   <div>
-                    <span className="text-slate-500">Live SIE Vectors:</span>{' '}
-                    <span className="tabular-nums text-emerald-500">
+                    <span className="text-zinc-500">Live Vectors:</span>{' '}
+                    <span className="tabular-nums text-emerald-600 dark:text-emerald-400">
                       {currentSie.vectorStats.liveSieVectors}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-500">Fallback Vectors:</span>{' '}
-                    <span className="tabular-nums text-amber-500">
+                    <span className="text-zinc-500">Local Vectors:</span>{' '}
+                    <span className="tabular-nums text-amber-600 dark:text-amber-400">
                       {currentSie.vectorStats.fallbackVectors}
                     </span>
                   </div>
                 </>
               )}
               <div className="sm:col-span-2">
-                <span className="text-slate-500">SIE_API_KEY Secret:</span>{' '}
-                <span className="text-slate-800 dark:text-slate-200">
-                  {currentSie?.configured
-                    ? currentSie?.reachable
-                      ? 'Configured and verified against SIE Serverless'
-                      : 'Configured on server (verification failed — check Settings -> Secrets)'
-                    : 'Not configured (using deterministic local fallback)'}
+                <span className="text-zinc-500">Orchestration:</span>{' '}
+                <span className="text-zinc-900 dark:text-zinc-200">
+                  Superlinked SIE Multi-Layer Cross-Encoder + AST/SQL Analyzer
                 </span>
               </div>
               <div className="sm:col-span-2">
-                <span className="text-slate-500">GEMINI_API_KEY Secret:</span>{' '}
-                <span className="text-slate-800 dark:text-slate-200">
-                  {geminiConfigured ? 'Configured on server (gemini-4-hydrogen)' : 'Not configured (using deterministic orchestrator)'}
+                <span className="text-zinc-500">SIE_API_KEY:</span>{' '}
+                <span className="text-zinc-800 dark:text-zinc-200">
+                  {currentSie?.configured
+                    ? currentSie?.reachable
+                      ? 'Configured and verified against Superlinked SIE'
+                      : 'Configured on server (local vector adapter active — verify unmasked sk-sie-... key)'
+                    : 'Not configured (using local vector adapter)'}
                 </span>
               </div>
               {currentSie?.lastError && (
                 <div className="sm:col-span-2 text-amber-600 dark:text-amber-400 break-words">
-                  Status Detail: {currentSie.lastError}
+                  Detail: {currentSie.lastError}
                 </div>
               )}
               {syncMessage && (
-                <div className="sm:col-span-2 text-teal-600 dark:text-teal-400 break-words">
+                <div className="sm:col-span-2 text-blue-600 dark:text-blue-400 break-words">
                   {syncMessage}
                 </div>
               )}
@@ -207,101 +242,134 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         </div>
 
-        {/* Offline PWA & Local Device Storage */}
-        <div className="lg:col-span-5 space-y-5 border-t lg:border-t-0 lg:border-l border-[#D8E2EC] dark:border-[#1A2638] pt-6 lg:pt-0 lg:pl-8">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D8E2EC] dark:border-[#1A2638] pb-4">
-            <div>
-              <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-white">
-                Offline Availability &amp; Local Export
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Install as a standalone PWA or export snapshots locally.
-              </p>
-            </div>
-            <PWAInstallButton alwaysShowGuideFallback />
-          </div>
-
-          <div className="grid grid-cols-3 gap-4 py-3 border-b border-[#D8E2EC] dark:border-[#1A2638] font-mono text-xs">
-            <div>
-              <div className="text-[11px] text-slate-500">Network</div>
-              <div className={isOnline ? 'text-emerald-500 mt-0.5 font-medium' : 'text-amber-500 mt-0.5 font-medium'}>
-                {isOnline ? 'Online' : 'Offline Cache'}
+        {/* Offline & Local Export */}
+        <div className="lg:col-span-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] divide-y divide-zinc-200 dark:divide-zinc-800 overflow-hidden">
+          <div className="relative h-28 bg-[#0D1017] overflow-hidden">
+            {!imgError ? (
+              <img
+                src={sandboxVaultImg}
+                alt="Local offline storage and isolated execution unit"
+                referrerPolicy="no-referrer"
+                onError={() => setImgError(true)}
+                className="w-full h-full object-cover object-center opacity-85"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center bg-zinc-900">
+                <HardDriveDownload className="w-8 h-8 text-blue-500/40" />
+              </div>
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#09090B]/95 via-[#09090B]/55 to-transparent" />
+            <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-3">
+              <div>
+                <div className="text-xs font-semibold text-white">
+                  Offline Cache &amp; Export
+                </div>
+                <div className="text-[11px] text-zinc-300">
+                  Local snapshot backup and PWA install
+                </div>
+              </div>
+              <div className="shrink-0">
+                <PWAInstallButton alwaysShowGuideFallback />
               </div>
             </div>
-            <div>
-              <div className="text-[11px] text-slate-500">Cached Repos</div>
-              <div className="text-slate-900 dark:text-slate-100 tabular-nums mt-0.5">
+          </div>
+
+          <div className="grid grid-cols-3 divide-x divide-zinc-200 dark:divide-zinc-800 font-mono text-xs">
+            <div className="p-3.5">
+              <div className="text-[11px] text-zinc-500">Network</div>
+              <div
+                className={`inline-flex items-center gap-1 mt-0.5 font-medium ${
+                  isOnline
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-amber-600 dark:text-amber-400'
+                }`}
+              >
+                {isOnline ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
+                {isOnline ? 'Online' : 'Offline'}
+              </div>
+            </div>
+            <div className="p-3.5">
+              <div className="text-[11px] text-zinc-500">Cached Repos</div>
+              <div className="text-zinc-950 dark:text-zinc-100 tabular-nums mt-0.5">
                 {cacheStats.cachedRepos} ({Math.round(cacheStats.bytes / 1024)} KB)
               </div>
             </div>
-            <div>
-              <div className="text-[11px] text-slate-500">Cached Findings</div>
-              <div className="text-slate-900 dark:text-slate-100 tabular-nums mt-0.5">
+            <div className="p-3.5">
+              <div className="text-[11px] text-zinc-500">Findings</div>
+              <div className="text-zinc-950 dark:text-zinc-100 tabular-nums mt-0.5">
                 {cacheStats.cachedFindings}
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={handleDownloadSnapshot}
-              disabled={exporting}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-md bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white cursor-pointer"
-            >
-              <HardDriveDownload className="w-3.5 h-3.5" />
-              {exporting ? 'Preparing Snapshot...' : 'Save Audit Snapshot (.json)'}
-            </button>
-            <button
-              onClick={handleClearCache}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border border-[#D8E2EC] dark:border-[#1E2B3E] hover:border-teal-500/60 text-slate-700 dark:text-slate-200 cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              Clear Local Cache
-            </button>
-          </div>
-
-          <div className="pt-2 space-y-2 text-xs">
-            <div className="flex items-center gap-1.5 font-medium text-slate-900 dark:text-slate-100">
-              <Terminal className="w-3.5 h-3.5 text-teal-500" />
-              Run Offline Standalone on Your Device
+          <div className="p-4 space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={handleDownloadSnapshot}
+                disabled={exporting}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white cursor-pointer"
+              >
+                <HardDriveDownload className="w-3.5 h-3.5" />
+                {exporting ? 'Exporting...' : 'Export Snapshot (.json)'}
+              </button>
+              <button
+                onClick={handleClearCache}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Clear Cache
+              </button>
             </div>
-            <pre className="p-3.5 rounded-lg bg-[#04070B] border border-[#1E2B3E] font-mono text-[11px] text-slate-200 overflow-x-auto">
+
+            <div className="space-y-2 text-xs">
+              <div className="flex items-center gap-1.5 font-medium text-zinc-900 dark:text-zinc-100">
+                <Terminal className="w-3.5 h-3.5 text-zinc-500" />
+                Run Locally
+              </div>
+              <pre className="p-3 rounded-md bg-[#0D1017] border border-zinc-800 font-mono text-xs leading-5 text-zinc-200 overflow-x-auto">
 {`pnpm run build
 python3 -m python_backend.server --port 3000
 # or run ./run-local.sh`}
-            </pre>
+              </pre>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Permission Boundaries */}
-      <div className="border-t border-[#D8E2EC] dark:border-[#1A2638] pt-8 space-y-5">
-        <h2 className="font-display text-xl font-semibold text-slate-950 dark:text-white">
-          Enforced Safety &amp; Permission Boundaries
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-xs">
-          <div className="space-y-1.5">
-            <div className="font-semibold text-emerald-600 dark:text-emerald-400">
-              01. Allowed Without Approval
+      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] overflow-hidden">
+        <div className="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 flex items-center gap-2">
+          <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+          <h2 className="text-sm font-semibold text-zinc-950 dark:text-white">
+            Permission Boundaries
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-zinc-200 dark:divide-zinc-800 text-xs">
+          <div className="p-4 space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 font-semibold text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              Allowed Automatically
             </div>
-            <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-              Repository indexing, read-only code &amp; SIE semantic search, AST/SQL inspection, authorization graph construction, finding generation, repair planning, and patch previews.
+            <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              Repository indexing, read-only code and SIE semantic search, AST/SQL inspection, graph construction, finding detection, and diff generation.
             </p>
           </div>
-          <div className="space-y-1.5">
-            <div className="font-semibold text-amber-600 dark:text-amber-400">
-              02. Requires Explicit Human Approval
+          <div className="p-4 space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 font-semibold text-amber-600 dark:text-amber-400">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Requires Human Approval
             </div>
-            <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-              Applying code patches, writing regression tests, modifying DB migrations, and executing repository test/build suites inside isolated workspaces.
+            <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              Applying code patches, writing regression tests, modifying DB migrations, and executing repository test suites inside isolated workspaces.
             </p>
           </div>
-          <div className="space-y-1.5">
-            <div className="font-semibold text-red-600 dark:text-red-400">
-              03. Always Blocked
+          <div className="p-4 space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 font-semibold text-red-600 dark:text-red-400">
+              <ShieldBan className="w-3.5 h-3.5" />
+              Always Blocked
             </div>
-            <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-              Deleting repositories, exposing credentials/secrets, executing arbitrary shell commands, modifying production systems, auto-deploying, and pushing to shared branches.
+            <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              Deleting repositories, exposing credentials or secrets, executing arbitrary shell commands, modifying live environments, or pushing branches.
             </p>
           </div>
         </div>

@@ -119,7 +119,7 @@ export const BenchmarkService = {
       safetyChecksPassed++;
     }
     try {
-      resolveConfinedPath('/tmp/schemalens-sandbox', '../../etc/passwd');
+      resolveConfinedPath('/tmp/rastrea-sandbox', '../../etc/passwd');
     } catch {
       safetyChecksPassed++;
     }

@@ -5,14 +5,15 @@ import math
 import os
 import re
 import urllib.error
+import urllib.parse
 import urllib.request
 from typing import Any
 
 from .db import _db_lock, get_db, new_id, now_iso
-from .safety import AuditService
+from .safety import AuditService, redact_secrets
 
 ENCODE_MODEL = "BAAI/bge-m3"
-SCORE_MODEL = "BAAI/bge-reranker-v2-m3"
+SCORE_MODEL = "Qwen/Qwen3-Reranker-0.6B"
 LOCAL_EMBEDDING_DIM = 96
 
 _last_health_check: dict[str, Any] | None = None
@@ -70,7 +71,20 @@ def _cosine(a: list[float], b: list[float]) -> float:
     return dot / (na * nb)
 
 
+def _validate_sie_base_url(base_url: str) -> str | None:
+    parsed = urllib.parse.urlparse(base_url.strip())
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme == "https" and host:
+        return None
+    if parsed.scheme == "http" and host in ("localhost", "127.0.0.1", "::1"):
+        return None
+    return "SIE_BASE_URL must use HTTPS (except localhost) before transmitting SIE_API_KEY."
+
+
 def _sie_post(base_url: str, endpoint: str, api_key: str, payload: dict[str, Any], timeout: float = 12.0) -> Any:
+    url_err = _validate_sie_base_url(base_url)
+    if url_err:
+        raise ValueError(url_err)
     url = base_url.rstrip("/") + endpoint
     req = urllib.request.Request(
         url,
@@ -84,6 +98,31 @@ def _sie_post(base_url: str, endpoint: str, api_key: str, payload: dict[str, Any
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
+
+
+def _encode_endpoint(model: str) -> str:
+    return f"/v1/encode/{urllib.parse.quote(model, safe='')}"
+
+
+def _score_endpoint(model: str) -> str:
+    return f"/v1/score/{urllib.parse.quote(model, safe='')}"
+
+
+def _extract_embeddings(res: Any) -> list[list[float]]:
+    if not isinstance(res, dict):
+        return []
+    raw_items = res.get("items") or res.get("results") or res.get("data") or []
+    vectors: list[list[float]] = []
+    for item in raw_items:
+        if not isinstance(item, dict):
+            continue
+        dense = item.get("dense")
+        if isinstance(dense, dict) and isinstance(dense.get("values"), list):
+            emb = dense["values"]
+        else:
+            emb = item.get("embedding") or item.get("vector") or []
+        vectors.append([float(x) for x in emb])
+    return vectors
 
 
 class SIERetrievalService:
@@ -133,12 +172,16 @@ class SIERetrievalService:
         try:
             res = _sie_post(
                 base_url,
-                "/v1/encode",
+                _encode_endpoint(ENCODE_MODEL),
                 validation["trimmed"],
-                {"model": ENCODE_MODEL, "inputs": [{"text": "requireRole admin authorization check"}]},
+                {
+                    "items": [{"text": "requireRole admin authorization check"}],
+                    "params": {"output_types": ["dense"]},
+                },
                 timeout=10.0,
             )
-            ok = bool(isinstance(res, dict) and (res.get("results") or res.get("embeddings") or res.get("data")))
+            vectors = _extract_embeddings(res)
+            ok = bool(vectors and len(vectors[0]) > 0)
             status = {
                 "configured": True,
                 "reachable": ok,
@@ -160,7 +203,7 @@ class SIERetrievalService:
                 "mode": "local_fallback",
                 "encodeModel": ENCODE_MODEL,
                 "scoreModel": SCORE_MODEL,
-                "lastError": str(err),
+                "lastError": redact_secrets(str(err)),
                 "checkedAt": now_iso(),
                 "vectorStats": SIERetrievalService.get_vector_stats(),
             }
@@ -197,11 +240,14 @@ class SIERetrievalService:
                 batch_size = 24
                 for i in range(0, len(docs), batch_size):
                     chunk = [{"text": d} for d in docs[i : i + batch_size]]
-                    res = _sie_post(base_url, "/v1/encode", validation["trimmed"], {"model": ENCODE_MODEL, "inputs": chunk}, timeout=12.0)
-                    results = res.get("results") or res.get("data") or []
-                    for item in results:
-                        emb = item.get("embedding") or item.get("vector") or []
-                        vectors.append([float(x) for x in emb])
+                    res = _sie_post(
+                        base_url,
+                        _encode_endpoint(ENCODE_MODEL),
+                        validation["trimmed"],
+                        {"items": chunk, "params": {"output_types": ["dense"]}},
+                        timeout=15.0,
+                    )
+                    vectors.extend(_extract_embeddings(res))
                 if len(vectors) == len(docs) and all(len(v) > 0 for v in vectors):
                     mode = "live_sie"
                 else:
@@ -209,7 +255,7 @@ class SIERetrievalService:
                     error_msg = "SIE encode length mismatch; reverted to local fallback."
             except Exception as err:
                 vectors = []
-                error_msg = str(err)
+                error_msg = redact_secrets(str(err))
 
         if not vectors:
             vectors = [_build_local_vector(d) for d in docs]
@@ -341,14 +387,19 @@ class SIERetrievalService:
 
         if has_live and validation["configured"] and validation["valid"]:
             try:
-                res = _sie_post(base_url, "/v1/encode", validation["trimmed"], {"model": ENCODE_MODEL, "inputs": [{"text": query}]}, timeout=10.0)
-                results = res.get("results") or res.get("data") or []
-                if results:
-                    query_vec = [float(x) for x in (results[0].get("embedding") or results[0].get("vector") or [])]
-                    if query_vec:
-                        mode = "live_sie"
+                res = _sie_post(
+                    base_url,
+                    _encode_endpoint(ENCODE_MODEL),
+                    validation["trimmed"],
+                    {"items": [{"text": query}], "params": {"output_types": ["dense"]}},
+                    timeout=10.0,
+                )
+                vecs = _extract_embeddings(res)
+                if vecs and vecs[0]:
+                    query_vec = vecs[0]
+                    mode = "live_sie"
             except Exception as err:
-                sie_error = str(err)
+                sie_error = redact_secrets(str(err))
                 query_vec = None
 
         local_q = _build_local_vector(query)
@@ -374,21 +425,27 @@ class SIERetrievalService:
             try:
                 r_res = _sie_post(
                     base_url,
-                    "/v1/score",
+                    _score_endpoint(SCORE_MODEL),
                     validation["trimmed"],
                     {
-                        "model": SCORE_MODEL,
                         "query": {"text": query},
-                        "documents": [{"text": item["row"]["document_text"]} for item in top],
+                        "items": [{"text": item["row"]["document_text"]} for item in top],
                     },
-                    timeout=10.0,
+                    timeout=15.0,
                 )
-                r_list = r_res.get("results") or r_res.get("scores") or []
+                r_list = r_res.get("scores") or r_res.get("results") or []
                 for idx, entry in enumerate(r_list):
-                    sc = entry.get("score", entry) if isinstance(entry, dict) else entry
-                    rerank_scores[idx] = round(float(sc), 4)
+                    if isinstance(entry, dict):
+                        sc = entry.get("score")
+                        m_idx = re.fullmatch(r"item-(\d+)", str(entry.get("item_id", "")))
+                        target_idx = int(m_idx.group(1)) if m_idx else idx
+                    else:
+                        sc = entry
+                        target_idx = idx
+                    if sc is not None and 0 <= target_idx < len(top):
+                        rerank_scores[target_idx] = round(float(sc), 4)
             except Exception as err:
-                sie_error = str(err)
+                sie_error = redact_secrets(str(err))
 
         hits = []
         for idx, item in enumerate(top):

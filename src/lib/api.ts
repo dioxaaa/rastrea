@@ -7,6 +7,7 @@ import type {
   BenchmarkMetrics,
   CodeSymbol,
   Finding,
+  FindingsTrendPoint,
   IndexedFile,
   Investigation,
   InvestigationStep,
@@ -55,9 +56,11 @@ async function withOfflineRead<T>(
 
 export type OverviewResponse = {
   stats: OverviewStats;
+  findingsTrend?: FindingsTrendPoint[];
   sie: SIEHealthStatus;
   backendRuntime?: string;
-  geminiConfigured: boolean;
+  superlinkedConfigured?: boolean;
+  sieEngine?: string;
   recentLogs: AuditLog[];
   latestBenchmark: BenchmarkMetrics | null;
 };
@@ -82,15 +85,17 @@ export const api = {
       sie: SIEHealthStatus;
     }>('/api/sie/sync-all', { method: 'POST' }),
 
-  listRepositories: () =>
-    withOfflineRead<Repository[]>(
+  listRepositories: async () => {
+    const res = await withOfflineRead<Repository[]>(
       () => request<Repository[]>('/api/repositories'),
       (val) => offlineStore.update('repositories', val),
       () => offlineStore.getSnapshot().repositories
-    ),
+    );
+    return Array.isArray(res) ? res : [];
+  },
 
-  getRepositoryDetails: (id: string) =>
-    withOfflineRead<{
+  getRepositoryDetails: async (id: string) => {
+    const res = await withOfflineRead<{
       repository: Repository;
       versions: RepositoryVersion[];
       files: IndexedFile[];
@@ -99,7 +104,14 @@ export const api = {
       () => request(`/api/repositories/${id}`),
       (val) => offlineStore.updateNested('repoDetails', id, val),
       () => offlineStore.getSnapshot().repoDetails?.[id]
-    ),
+    );
+    return {
+      ...res,
+      versions: Array.isArray(res?.versions) ? res.versions : [],
+      files: Array.isArray(res?.files) ? res.files : [],
+      symbols: Array.isArray(res?.symbols) ? res.symbols : [],
+    };
+  },
 
   connectGitRepo: (url: string, name?: string) =>
     request<Repository>('/api/repositories/git', {
@@ -143,24 +155,34 @@ export const api = {
     }
   },
 
-  getGraph: (id: string) =>
-    withOfflineRead<{
+  getGraph: async (id: string) => {
+    const res = await withOfflineRead<{
       entities: AuthorizationEntity[];
       relationships: AuthorizationRelationship[];
     }>(
       () => request(`/api/repositories/${id}/graph`),
       (val) => offlineStore.updateNested('graphs', id, val),
       () => offlineStore.getSnapshot().graphs?.[id]
-    ),
+    );
+    return {
+      entities: Array.isArray(res?.entities) ? res.entities : [],
+      relationships: Array.isArray(res?.relationships) ? res.relationships : [],
+    };
+  },
 
-  buildGraph: (id: string) =>
-    request<{
+  buildGraph: async (id: string) => {
+    const res = await request<{
       entities: AuthorizationEntity[];
       relationships: AuthorizationRelationship[];
-    }>(`/api/repositories/${id}/graph/build`, { method: 'POST' }),
+    }>(`/api/repositories/${id}/graph/build`, { method: 'POST' });
+    return {
+      entities: Array.isArray(res?.entities) ? res.entities : [],
+      relationships: Array.isArray(res?.relationships) ? res.relationships : [],
+    };
+  },
 
-  listInvestigations: (repositoryId?: string) =>
-    withOfflineRead<Investigation[]>(
+  listInvestigations: async (repositoryId?: string) => {
+    const res = await withOfflineRead<Investigation[]>(
       () =>
         request<Investigation[]>(
           repositoryId
@@ -172,10 +194,12 @@ export const api = {
       },
       () => {
         const all = offlineStore.getSnapshot().investigations;
-        if (!all) return undefined;
+        if (!Array.isArray(all)) return undefined;
         return repositoryId ? all.filter((i) => i.repositoryId === repositoryId) : all;
       }
-    ),
+    );
+    return Array.isArray(res) ? res : [];
+  },
 
   startInvestigation: (repositoryId: string, objective?: string) =>
     request<{
@@ -198,21 +222,21 @@ export const api = {
       () => offlineStore.getSnapshot().investigationDetails?.[id]
     ),
 
-  listFindings: (params?: { repositoryId?: string; severity?: string; status?: string }) => {
+  listFindings: async (params?: { repositoryId?: string; severity?: string; status?: string }) => {
     const q = new URLSearchParams();
     if (params?.repositoryId) q.set('repositoryId', params.repositoryId);
     if (params?.severity) q.set('severity', params.severity);
     if (params?.status) q.set('status', params.status);
     const qs = q.toString();
     const isUnfiltered = !params?.repositoryId && !params?.severity && !params?.status;
-    return withOfflineRead<Finding[]>(
+    const res = await withOfflineRead<Finding[]>(
       () => request<Finding[]>(qs ? `/api/findings?${qs}` : '/api/findings'),
       (val) => {
         if (isUnfiltered) offlineStore.update('findings', val);
       },
       () => {
         const all = offlineStore.getSnapshot().findings;
-        if (!all) return undefined;
+        if (!Array.isArray(all)) return undefined;
         return all.filter(
           (f) =>
             (!params?.repositoryId || f.repositoryId === params.repositoryId) &&
@@ -221,13 +245,14 @@ export const api = {
         );
       }
     );
+    return Array.isArray(res) ? res : [];
   },
 
   generateRepairForFinding: (findingId: string) =>
     request<RepairPlan>(`/api/findings/${findingId}/repair`, { method: 'POST' }),
 
-  listRepairs: (repositoryId?: string) =>
-    withOfflineRead<RepairPlan[]>(
+  listRepairs: async (repositoryId?: string) => {
+    const res = await withOfflineRead<RepairPlan[]>(
       () =>
         request<RepairPlan[]>(
           repositoryId ? `/api/repairs?repositoryId=${encodeURIComponent(repositoryId)}` : '/api/repairs'
@@ -237,10 +262,12 @@ export const api = {
       },
       () => {
         const all = offlineStore.getSnapshot().repairs;
-        if (!all) return undefined;
+        if (!Array.isArray(all)) return undefined;
         return repositoryId ? all.filter((r) => r.repositoryId === repositoryId) : all;
       }
-    ),
+    );
+    return Array.isArray(res) ? res : [];
+  },
 
   decideApproval: (approvalId: string, decision: 'approved' | 'rejected', comment?: string) =>
     request<Approval>(`/api/approvals/${approvalId}/decide`, {
@@ -254,8 +281,8 @@ export const api = {
       { method: 'POST' }
     ),
 
-  listVerifications: (repositoryId?: string) =>
-    withOfflineRead<VerificationRun[]>(
+  listVerifications: async (repositoryId?: string) => {
+    const res = await withOfflineRead<VerificationRun[]>(
       () =>
         request<VerificationRun[]>(
           repositoryId
@@ -267,16 +294,18 @@ export const api = {
       },
       () => {
         const all = offlineStore.getSnapshot().verifications;
-        if (!all) return undefined;
+        if (!Array.isArray(all)) return undefined;
         return repositoryId ? all.filter((v) => v.repositoryId === repositoryId) : all;
       }
-    ),
+    );
+    return Array.isArray(res) ? res : [];
+  },
 
   rerunVerification: (repairPlanId: string) =>
     request<VerificationRun>(`/api/verifications/${repairPlanId}/run`, { method: 'POST' }),
 
-  listAuditLogs: (repositoryId?: string) =>
-    withOfflineRead<AuditLog[]>(
+  listAuditLogs: async (repositoryId?: string) => {
+    const res = await withOfflineRead<AuditLog[]>(
       () =>
         request<AuditLog[]>(
           repositoryId ? `/api/audit-logs?repositoryId=${encodeURIComponent(repositoryId)}` : '/api/audit-logs'
@@ -286,10 +315,12 @@ export const api = {
       },
       () => {
         const all = offlineStore.getSnapshot().auditLogs;
-        if (!all) return undefined;
+        if (!Array.isArray(all)) return undefined;
         return repositoryId ? all.filter((l) => l.repositoryId === repositoryId) : all;
       }
-    ),
+    );
+    return Array.isArray(res) ? res : [];
+  },
 
   probeSafetyAction: (action: string, repositoryId?: string) =>
     request<{ allowed: boolean }>('/api/safety/probe', {
@@ -297,12 +328,14 @@ export const api = {
       body: JSON.stringify({ action, repositoryId }),
     }),
 
-  listBenchmarks: () =>
-    withOfflineRead<BenchmarkMetrics[]>(
+  listBenchmarks: async () => {
+    const res = await withOfflineRead<BenchmarkMetrics[]>(
       () => request<BenchmarkMetrics[]>('/api/benchmarks'),
       (val) => offlineStore.update('benchmarks', val),
       () => offlineStore.getSnapshot().benchmarks
-    ),
+    );
+    return Array.isArray(res) ? res : [];
+  },
 
   runBenchmarkSuite: () =>
     request<BenchmarkMetrics>('/api/benchmarks/run', { method: 'POST' }),

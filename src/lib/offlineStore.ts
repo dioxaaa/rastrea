@@ -27,7 +27,8 @@ export interface OfflineSnapshot {
     stats: OverviewStats;
     sie: SIEHealthStatus;
     backendRuntime?: string;
-    geminiConfigured: boolean;
+    superlinkedConfigured?: boolean;
+    sieEngine?: string;
     recentLogs: AuditLog[];
     latestBenchmark: BenchmarkMetrics | null;
   };

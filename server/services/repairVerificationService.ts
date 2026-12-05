@@ -8,12 +8,12 @@ import { RepositoryService } from './repositoryService.ts';
 import type { Approval, Patch, RepairPlan, VerificationRun } from '../../shared/types.ts';
 
 const execFileAsync = promisify(execFile);
-const ISOLATED_BASE_DIR = path.resolve(process.cwd(), '.schemalens', 'isolated');
+const ISOLATED_BASE_DIR = path.resolve(process.cwd(), '.rastrea', 'isolated');
 
 function copyDirClean(src: string, dest: string): void {
   fs.mkdirSync(dest, { recursive: true });
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
-    if (entry.name === 'node_modules' || entry.name === '.git' || entry.name === '.schemalens-tmp') {
+    if (entry.name === 'node_modules' || entry.name === '.git' || entry.name === '.rastrea-tmp') {
       continue;
     }
     const s = path.join(src, entry.name);
@@ -415,7 +415,7 @@ export const RepairService = {
       fs.writeFileSync(targetFile, String(patch.proposed_content), 'utf8');
     }
 
-    const isolatedBranch = `schemalens/repair-${repairPlanId}`;
+    const isolatedBranch = `rastrea/repair-${repairPlanId}`;
     db.prepare(
       `UPDATE repair_plans SET status = ?, isolated_branch = ?, isolated_workspace_path = ? WHERE id = ?`
     ).run('applied', isolatedBranch, isolatedPath, repairPlanId);

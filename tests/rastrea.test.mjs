@@ -58,9 +58,12 @@ test('safety service blocks prohibited actions, path traversal, SSRF, and redact
   assert.throws(() => PermissionGuard.assertActionAllowed('apply_patch', {}), ApprovalRequiredError);
   assert.throws(() => resolveConfinedPath('/tmp/base', '../../etc/passwd'), BlockedActionError);
   assert.throws(() => validateSafeRepoUrl('http://169.254.169.254/latest'), BlockedActionError);
+  assert.throws(() => validateSafeRepoUrl('https://user:secret@github.com/org/repo.git'), BlockedActionError);
+  assert.throws(() => validateSafeRepoUrl('https://metadata.google.internal/computeMetadata/v1/'), BlockedActionError);
 
-  const scrubbed = redactSecrets('const key = "sk-sie-1234567890abcdef";');
+  const scrubbed = redactSecrets('const key = "sk-sie-1234567890abcdef"; Bearer eyJhbGciOiJIUzI1NiJ9.payloadTest.sig');
   assert.ok(!scrubbed.includes('1234567890abcdef'));
+  assert.ok(!scrubbed.includes('payloadTest'));
 });
 
 test('SIE retrieval validates masked or non-ASCII keys cleanly without throwing ByteString errors', async () => {
@@ -92,7 +95,7 @@ test('SIE retrieval validates masked or non-ASCII keys cleanly without throwing 
   }
 });
 
-test('end-to-end indexing, SIE retrieval, investigation, and isolated repair verification benchmark', async () => {
+test('end-to-end indexing, Superlinked SIE retrieval, investigation, and isolated repair verification benchmark', async () => {
   const repo = await IndexingService.indexRepository('repo-demo-1');
   assert.ok(repo.totalFiles >= 5);
   assert.ok(repo.relevantLines > 50);
@@ -108,6 +111,7 @@ test('end-to-end indexing, SIE retrieval, investigation, and isolated repair ver
 
   const inv = await InvestigationAgent.startInvestigation('repo-demo-1');
   assert.equal(inv.status, 'awaiting_approval');
+  assert.ok(inv.agentModel.startsWith('superlinked-sie-'));
 
   // Verify applying without approval fails
   const plans = RepairService.list('repo-demo-1');

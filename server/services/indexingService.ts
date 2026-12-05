@@ -26,8 +26,9 @@ const IGNORED_DIRS = new Set([
   '.venv',
   'venv',
   '__pycache__',
+  '.rastrea',
+  '.rastrea-tmp',
   '.schemalens',
-  '.schemalens-tmp',
 ]);
 
 const ALLOWED_EXT_LANG: Record<string, string> = {
