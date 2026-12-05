@@ -41,9 +41,14 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ alwaysShowGu
         {showGuide && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#060E16]/70 p-4">
             <div className="w-full max-w-md rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] p-6 space-y-4 shadow-xl">
-              <h3 className="text-base font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
-                Install RASTREA Offline
-              </h3>
+              <div className="flex items-center gap-3">
+                <span className="rastrea-mark-badge w-10 h-10 rounded-lg flex items-center justify-center shrink-0">
+                  <img src="/rastrea-mark.svg" alt="" aria-hidden="true" className="w-9 h-9 select-none" draggable={false} />
+                </span>
+                <h3 className="text-base font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
+                  Install RASTREA Offline
+                </h3>
+              </div>
               {isIOS ? (
                 <p className="text-xs text-[#486274] dark:text-[#9BB3C4] leading-relaxed">
                   1. Tap the <strong>Share</strong> button in Safari&apos;s toolbar.<br />
