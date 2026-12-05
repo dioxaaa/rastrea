@@ -218,7 +218,7 @@ export const GlobalHeaderSearch: React.FC<GlobalHeaderSearchProps> = ({
   }, [results]);
 
   return (
-    <div ref={containerRef} className="relative flex-1 max-w-md min-w-[160px]">
+    <div ref={containerRef} className="relative flex-1 max-w-md min-w-[88px] sm:min-w-[160px]">
       <div className="relative flex items-center">
         <Search className="w-3.5 h-3.5 text-[#6A8396] dark:text-[#7E99AD] absolute left-3 pointer-events-none" />
         <input

@@ -272,7 +272,7 @@ export const AuthorizationGraphView: React.FC<AuthorizationGraphViewProps> = ({
           <svg className="w-full h-full cursor-grab active:cursor-grabbing" viewBox="0 0 1240 560">
             <defs>
               <marker id="arrow-ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-                <path d="M0,1 L7,4 L0,7 Z" fill="#0D9488" />
+                <path d="M0,1 L7,4 L0,7 Z" fill="var(--accent-secondary)" />
               </marker>
               <marker id="arrow-bad" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
                 <path d="M0,1 L7,4 L0,7 Z" fill="#DC2626" />

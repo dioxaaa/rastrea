@@ -275,7 +275,7 @@ export const RepairCenterView: React.FC<RepairCenterViewProps> = ({
                 )}
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                  <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8] font-mono">
+                  <div className="min-w-0 max-w-full break-all text-[11px] text-[#5C7688] dark:text-[#89A4B8] font-mono">
                     {selected.isolatedWorkspacePath
                       ? `Sandbox: ${selected.isolatedWorkspacePath}`
                       : 'Source repository stays unmodified until isolated test verification.'}

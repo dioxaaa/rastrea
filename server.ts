@@ -13,8 +13,9 @@ const PY_HOST = '127.0.0.1';
 let pyProc: ChildProcess | null = null;
 
 function startPythonBackend(): ChildProcess {
+  const pythonCommand = process.platform === 'win32' ? 'python' : 'python3';
   const child = spawn(
-    'python3',
+    pythonCommand,
     ['-m', 'python_backend.server', '--api-only', '--host', PY_HOST, '--port', String(PY_PORT)],
     {
       cwd: process.cwd(),

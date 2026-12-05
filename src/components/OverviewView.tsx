@@ -375,7 +375,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     }> = [
       { key: 'critical', severity: 'Critical', color: '#DC2626', textClass: 'text-red-600 dark:text-red-400' },
       { key: 'high', severity: 'High', color: '#D97706', textClass: 'text-amber-600 dark:text-amber-400' },
-      { key: 'medium', severity: 'Medium', color: '#0D9488', textClass: 'text-teal-700 dark:text-teal-400' },
+      { key: 'medium', severity: 'Medium', color: 'var(--accent-secondary)', textClass: 'text-teal-700 dark:text-teal-400' },
       { key: 'low', severity: 'Low', color: '#64748B', textClass: 'text-[#486274] dark:text-[#89A4B8]' },
     ];
 
@@ -878,12 +878,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   type="monotone"
                   dataKey="resolvedFindings"
                   name="Verified"
-                  stroke="#10B981"
+                  stroke="var(--chart-positive)"
                   strokeWidth={1.75}
-                  fill="#10B981"
+                  fill="var(--chart-positive)"
                   fillOpacity={0.14}
-                  dot={{ r: 2, fill: '#10B981', strokeWidth: 0 }}
-                  activeDot={{ r: 3.5, fill: '#10B981' }}
+                  dot={{ r: 2, fill: 'var(--chart-positive)', strokeWidth: 0 }}
+                  activeDot={{ r: 3.5, fill: 'var(--chart-positive)' }}
                   isAnimationActive={false}
                 />
               </AreaChart>

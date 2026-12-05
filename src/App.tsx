@@ -336,23 +336,23 @@ export default function App() {
 
   const renderNavContent = () => (
     <div className="flex flex-col h-full">
-      <div className="h-14 px-3.5 flex items-center justify-between border-b border-[#1D3244] bg-[#08131E] shrink-0">
+      <div className="h-24 px-3.5 flex items-center justify-between border-b border-[#1D3244] bg-[#1B2118] shrink-0">
         <button
           onClick={() => navigateTo('overview')}
           className="flex items-center justify-center bg-transparent cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 rounded-sm"
           title="RASTREA"
         >
-          <span className="w-[164px] h-[44px] flex items-center justify-center overflow-hidden">
+          <span className="w-[184px] h-[88px] flex items-center justify-center overflow-hidden">
             {!logoError ? (
               <img
                 src="/assets/aistudio/Rastrea_logo_321bd3b7.png"
                 alt="RASTREA"
                 referrerPolicy="no-referrer"
                 onError={() => setLogoError(true)}
-                className="w-[184px] max-w-none h-auto shrink-0 select-none"
+                className="w-[184px] h-[88px] object-contain bg-transparent select-none"
               />
             ) : (
-              <span className="font-display font-bold tracking-wider text-sm text-[#EFF6F8] whitespace-nowrap">
+              <span className="font-display font-black tracking-[0.16em] text-[15px] text-[#EEF7F7] whitespace-nowrap">
                 RASTREA
               </span>
             )}
@@ -460,9 +460,9 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen flex bg-[#F2F6F8] dark:bg-[#08111A] text-[#0B1722] dark:text-[#EFF6F8]">
+    <div className="rastrea-app min-h-screen flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-[236px] shrink-0 border-r border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] sticky top-0 h-screen">
+      <aside className="hidden lg:block w-[252px] shrink-0 border-r border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] sticky top-0 h-screen">
         {renderNavContent()}
       </aside>
 
@@ -482,26 +482,26 @@ export default function App() {
       {/* Workspace Column */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Contextual Breadcrumb Bar + Global Search */}
-        <header className="sticky top-0 z-30 h-14 px-4 sm:px-6 lg:px-8 border-b border-[#D3E0E6] dark:border-[#1D3244] bg-white/95 dark:bg-[#0D1824]/95 backdrop-blur-xs flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0 shrink-0">
+        <header className="sticky top-0 z-30 h-16 px-3 sm:px-6 lg:px-8 border-b border-[#D3E0E6] dark:border-[#1D3244] bg-white/95 dark:bg-[#0D1824]/95 backdrop-blur-xs flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 sm:flex-none">
             <button
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation"
-              className="lg:hidden p-2 -ml-2 rounded-md text-[#486274] dark:text-[#89A4B8] hover:bg-[#EBF2F5] dark:hover:bg-[#132333] cursor-pointer"
+              className="lg:hidden p-2 -ml-2 rounded-md text-[#486274] dark:text-[#89A4B8] hover:bg-[#EBF2F5] dark:hover:bg-[#132333] cursor-pointer shrink-0"
             >
               <Menu className="w-4 h-4" />
             </button>
             <div className="flex items-center gap-2 text-xs min-w-0">
               <button
                 onClick={() => navigateTo('overview')}
-                className="font-display font-semibold text-[#0B1722] dark:text-[#EFF6F8] hover:text-teal-700 dark:hover:text-teal-300 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                className="hidden sm:block font-display font-semibold text-[#0B1722] dark:text-[#EFF6F8] hover:text-teal-700 dark:hover:text-teal-300 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
               >
                 RASTREA
               </button>
-              <span className="text-[#89A4B8]" aria-hidden="true">
+              <span className="hidden sm:inline text-[#89A4B8]" aria-hidden="true">
                 /
               </span>
-              <span className="font-medium text-[#486274] dark:text-[#B4C8D6] truncate max-w-[140px] sm:max-w-none">
+              <span className="font-medium text-[#486274] dark:text-[#B4C8D6] truncate max-w-[76px] sm:max-w-[140px]">
                 {SECTION_LABELS[activeTab]}
               </span>
               {activeRepo && activeTab !== 'overview' && (
@@ -525,7 +525,7 @@ export default function App() {
             focusSignal={searchFocusSignal}
           />
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setHelpOpen(true)}
@@ -537,17 +537,19 @@ export default function App() {
               <span className="hidden md:inline">How it works</span>
             </button>
             <button
+              aria-label="New audit"
+              title="New audit"
               onClick={() => navigateTo('investigations')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-teal-700 hover:bg-teal-800 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 text-xs font-medium rounded-md bg-teal-700 hover:bg-teal-800 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Play className="w-3.5 h-3.5" />
-              New Audit
+              <span className="hidden sm:inline">New Audit</span>
             </button>
           </div>
         </header>
 
         {/* Main Content Stage */}
-        <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <main className="flex-1 w-full max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-8">
           {actionError && (
             <div className="mb-4 px-3.5 py-2.5 rounded-md bg-red-500/10 border border-red-500/30 text-xs text-red-600 dark:text-red-400 flex items-center justify-between gap-3">
               <span>{actionError}</span>
@@ -654,7 +656,7 @@ export default function App() {
 
         {/* Footer */}
         <footer className="border-t border-[#D3E0E6] dark:border-[#1D3244] px-4 sm:px-6 lg:px-8 py-3">
-          <div className="max-w-[1360px] mx-auto flex items-center justify-between text-xs text-[#5C7688] dark:text-[#7E99AD]">
+          <div className="max-w-[1480px] mx-auto flex items-center justify-between text-xs text-[#5C7688] dark:text-[#7E99AD]">
             <div className="flex items-center gap-2">
               <span className="font-display font-semibold text-[#0B1722] dark:text-[#DCE9F0]">
                 RASTREA
