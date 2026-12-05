@@ -86,8 +86,8 @@ export const HowItWorksModal: React.FC<HowItWorksModalProps> = ({
       >
         <div className="px-5 py-4 border-b border-[#D3E0E6] dark:border-[#1D3244] flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-md bg-teal-500/10 border border-teal-500/25 flex items-center justify-center shrink-0 mt-0.5">
-              <AlertCircle className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+            <div className="rastrea-mark-badge w-10 h-10 rounded-lg flex items-center justify-center shrink-0">
+              <img src="/rastrea-mark.svg" alt="" aria-hidden="true" className="w-9 h-9 select-none" draggable={false} />
             </div>
             <div>
               <h2

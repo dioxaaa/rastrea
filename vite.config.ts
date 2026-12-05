@@ -18,7 +18,7 @@ export default defineConfig(() => {
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
-          'assets/aistudio/Rastrea_logo_321bd3b7.png',
+          'rastrea-mark.svg',
         ],
         manifest: {
           id: '/',

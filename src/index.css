@@ -1,6 +1,35 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Brand palette derived from the RASTREA robot logo.
+ * The `teal-*` scale is remapped to the logo's muted sage-teal so every
+ * existing accent (buttons, active nav, focus rings, links) picks up the
+ * brand colour without per-component changes.
+ */
+@theme {
+  --color-teal-50: #F1F7F4;
+  --color-teal-100: #DCEBE4;
+  --color-teal-200: #BBD8CB;
+  --color-teal-300: #94C0AE;
+  --color-teal-400: #74A893;
+  --color-teal-500: #5A8F7A;
+  --color-teal-600: #487763;
+  --color-teal-700: #3B6152;
+  --color-teal-800: #314F44;
+  --color-teal-900: #29413A;
+  --color-teal-950: #15241F;
+
+  --color-brand-olive: #848043;
+  --color-brand-moss: #7F8B4B;
+  --color-brand-mustard: #C2A24C;
+  --color-brand-rust: #9C6233;
+  --color-brand-paper: #F3EEDF;
+  --color-brand-ink: #2B271D;
+
+  --font-brand: 'Cabin Sketch', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
 @layer base {
   :root {
     --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -13,8 +42,8 @@
     --hairline: #D3E0E6;
     --ink-primary: #0B1722;
     --ink-muted: #486274;
-    --accent-primary: #0F766E;
-    --accent-secondary: #10B981;
+    --accent-primary: #3B6152;
+    --accent-secondary: #848043;
   }
 
   .dark {
@@ -24,8 +53,8 @@
     --hairline: #1D3244;
     --ink-primary: #EFF6F8;
     --ink-muted: #89A4B8;
-    --accent-primary: #14B8A6;
-    --accent-secondary: #34D399;
+    --accent-primary: #74A893;
+    --accent-secondary: #C2A24C;
   }
 
   body {
@@ -42,6 +71,23 @@
   code, pre, .font-mono {
     font-family: var(--font-mono);
   }
+}
+
+/* Hand-drawn wordmark: mustard -> olive -> sage, matching the logo lettering */
+.rastrea-wordmark {
+  font-family: var(--font-brand);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  background: linear-gradient(90deg, #C2A24C 0%, #9C9A4E 45%, #74A893 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.rastrea-mark-badge {
+  background-color: var(--color-brand-paper);
+  box-shadow: inset 0 0 0 1.5px rgba(43, 39, 29, 0.35);
 }
 
 .tabular-nums {
