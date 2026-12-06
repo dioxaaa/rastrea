@@ -40,7 +40,7 @@
     --hairline: #D2CEBA;
     --ink-primary: #2A2B22;
     --ink-muted: #686853;
-    --accent-primary: #756946;
+    --accent-primary: #687447;
     --accent-secondary: #637E69;
     --brand-brass: #A68B45;
     --chart-positive: #6F8F78;
@@ -89,8 +89,53 @@
 }
 
 .rastrea-app {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
   background-color: var(--canvas-bg);
   color: var(--ink-primary);
+}
+
+.rastrea-main {
+  position: relative;
+  isolation: isolate;
+  background-image: radial-gradient(
+    ellipse at 82% 0%,
+    color-mix(in srgb, var(--accent-secondary) 5%, transparent),
+    transparent 42rem
+  );
+}
+
+.rastrea-main > * {
+  position: relative;
+  z-index: 1;
+}
+
+.rastrea-main::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("/assets/aistudio/rastrea-network-background.svg");
+  background-repeat: repeat;
+  background-position: center;
+  background-size: 34rem 25rem;
+  opacity: 0.14;
+}
+
+.dark .rastrea-main {
+  background-image: radial-gradient(
+    ellipse at 82% 0%,
+    color-mix(in srgb, var(--accent-primary) 5%, transparent),
+    transparent 42rem
+  );
+}
+
+.dark .rastrea-main::before {
+  filter: brightness(0) invert(1);
+  opacity: 0.1;
 }
 
 /* Hand-drawn wordmark: mustard -> olive -> sage, matching the logo lettering */
@@ -108,6 +153,111 @@
 .rastrea-mark-badge {
   background-color: var(--color-brand-paper);
   box-shadow: inset 0 0 0 1.5px rgba(43, 39, 29, 0.35);
+}
+
+.decision-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.decision-blocked {
+  color: #B42318;
+  background-color: #FEF3F2;
+  border-color: #FECDCA;
+}
+
+.decision-allowed,
+.decision-rejected {
+  color: #8A5A00;
+  background-color: #FFF4D1;
+  border-color: #F1D58A;
+}
+
+.decision-approved {
+  color: #217245;
+  background-color: #E8F5EC;
+  border-color: #B8E0C5;
+}
+
+.decision-neutral {
+  color: var(--ink-muted);
+  background-color: var(--surface-2);
+  border-color: var(--hairline);
+}
+
+.dark .decision-blocked {
+  color: #FDA29B;
+  background-color: rgba(217, 45, 32, 0.16);
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+.dark .decision-allowed,
+.dark .decision-rejected {
+  color: #F5D276;
+  background-color: rgba(245, 196, 94, 0.12);
+  border-color: rgba(245, 196, 94, 0.32);
+}
+
+.dark .decision-approved {
+  color: #8DDDAB;
+  background-color: rgba(52, 168, 83, 0.15);
+  border-color: rgba(112, 218, 147, 0.32);
+}
+
+.benchmark-result {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.benchmark-result-success {
+  color: #217245;
+  background-color: #E8F5EC;
+  border-color: #B8E0C5;
+}
+
+.benchmark-result-failure {
+  color: #B42318;
+  background-color: #FEF3F2;
+  border-color: #FECDCA;
+}
+
+.benchmark-result-warning {
+  color: #8A5A00;
+  background-color: #FFF4D1;
+  border-color: #F1D58A;
+}
+
+.dark .benchmark-result-success {
+  color: #8DDDAB;
+  background-color: rgba(52, 168, 83, 0.15);
+  border-color: rgba(112, 218, 147, 0.32);
+}
+
+.dark .benchmark-result-failure {
+  color: #FDA29B;
+  background-color: rgba(217, 45, 32, 0.16);
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+.dark .benchmark-result-warning {
+  color: #F5D276;
+  background-color: rgba(245, 196, 94, 0.12);
+  border-color: rgba(245, 196, 94, 0.32);
 }
 
 .tabular-nums {
@@ -245,14 +395,14 @@
 }
 .rastrea-app [class~="bg-teal-700"],
 .rastrea-app [class~="bg-teal-600"] {
-  background-color: #72613D !important;
+  background-color: #687447 !important;
 }
 .dark .rastrea-app [class~="bg-teal-700"],
 .dark .rastrea-app [class~="bg-teal-600"] {
-  background-color: #847444 !important;
+  background-color: #687447 !important;
 }
 .rastrea-app [class~="hover:bg-teal-800"]:hover {
-  background-color: #5D4F32 !important;
+  background-color: #56613B !important;
 }
 .rastrea-app [class~="bg-teal-500/10"],
 .rastrea-app [class~="bg-teal-500/20"],
@@ -338,10 +488,10 @@
   border-color: color-mix(in srgb, var(--brand-brass) 48%, transparent) !important;
 }
 .rastrea-app [class~="rounded-lg"] {
-  border-radius: 14px;
+  border-radius: 16px;
 }
 .rastrea-app [class~="rounded-md"] {
-  border-radius: 9px;
+  border-radius: 10px;
 }
 .rastrea-app [class~="rounded-sm"] {
   border-radius: 5px;
@@ -353,8 +503,30 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12), 0 14px 36px rgba(0, 0, 0, 0.1);
 }
 
+@media (pointer: coarse) {
+  .rastrea-app button,
+  .rastrea-app a,
+  .rastrea-app label {
+    min-height: 40px;
+  }
+}
+
 @media (max-width: 640px) {
   .rastrea-app [class~="rounded-lg"] {
-    border-radius: 11px;
+    border-radius: 13px;
+  }
+
+  .rastrea-main {
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .rastrea-main::before {
+    background-size: 22rem 17rem;
+    opacity: 0.1;
+  }
+
+  .dark .rastrea-main::before {
+    opacity: 0.08;
   }
 }

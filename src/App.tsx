@@ -336,7 +336,13 @@ export default function App() {
 
   const renderNavContent = () => (
     <div className="flex flex-col h-full">
-      <div className="h-24 px-3.5 flex items-center justify-between border-b border-[#1D3244] bg-[#1B2118] shrink-0">
+      <div
+        className={`h-24 px-3.5 flex items-center justify-between border-b shrink-0 ${
+          theme === 'dark'
+            ? 'border-[#1D3244] bg-[#1B2118]'
+            : 'border-[#D2CEBA] bg-transparent'
+        }`}
+      >
         <button
           onClick={() => navigateTo('overview')}
           className="flex items-center justify-center bg-transparent cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 rounded-sm"
@@ -547,7 +553,7 @@ export default function App() {
         </header>
 
         {/* Main Content Stage */}
-        <main className="flex-1 w-full max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-8">
+        <main className="rastrea-main flex-1 w-full max-w-[1480px] mx-auto px-4 sm:px-5 lg:px-6 py-4">
           {actionError && (
             <div className="mb-4 px-3.5 py-2.5 rounded-md bg-red-500/10 border border-red-500/30 text-xs text-red-600 dark:text-red-400 flex items-center justify-between gap-3">
               <span>{actionError}</span>

@@ -4,7 +4,6 @@ import {
   ArrowRight,
   CheckCircle2,
   ShieldAlert,
-  Ban,
   FolderGit2,
   ShieldBan,
   LayoutTemplate,
@@ -553,7 +552,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
@@ -639,12 +638,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       </div>
 
       {/* Interactive 4-Step Quick Workflow Strip */}
-      <section className="rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] p-2.5">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <section className="rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] p-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
           <button
             type="button"
             onClick={() => onNavigate('repositories')}
-            className="group text-left px-3 py-2.5 rounded-md border border-transparent hover:border-teal-500/35 bg-[#F7FAFB] dark:bg-[#132333]/65 hover:bg-teal-500/8 dark:hover:bg-teal-400/10 transition-all duration-150 cursor-pointer"
+            className="group text-left px-2.5 py-2 rounded-md border border-transparent hover:border-teal-500/35 bg-[#F7FAFB] dark:bg-[#132333]/65 hover:bg-teal-500/8 dark:hover:bg-teal-400/10 transition-all duration-150 cursor-pointer"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-mono text-teal-700 dark:text-teal-400 font-medium">
@@ -663,7 +662,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 ? onStartQuickInvestigation(repositories[0].id)
                 : onNavigate('investigations')
             }
-            className="group text-left px-3 py-2.5 rounded-md border border-transparent hover:border-teal-500/35 bg-[#F7FAFB] dark:bg-[#132333]/65 hover:bg-teal-500/8 dark:hover:bg-teal-400/10 transition-all duration-150 cursor-pointer"
+            className="group text-left px-2.5 py-2 rounded-md border border-transparent hover:border-teal-500/35 bg-[#F7FAFB] dark:bg-[#132333]/65 hover:bg-teal-500/8 dark:hover:bg-teal-400/10 transition-all duration-150 cursor-pointer"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-mono text-teal-700 dark:text-teal-400 font-medium">
@@ -678,7 +677,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('findings')}
-            className="group text-left px-3 py-2.5 rounded-md border border-transparent hover:border-teal-500/35 bg-[#F7FAFB] dark:bg-[#132333]/65 hover:bg-teal-500/8 dark:hover:bg-teal-400/10 transition-all duration-150 cursor-pointer"
+            className="group text-left px-2.5 py-2 rounded-md border border-transparent hover:border-teal-500/35 bg-[#F7FAFB] dark:bg-[#132333]/65 hover:bg-teal-500/8 dark:hover:bg-teal-400/10 transition-all duration-150 cursor-pointer"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-mono text-teal-700 dark:text-teal-400 font-medium">
@@ -693,7 +692,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('verification')}
-            className="group text-left px-3 py-2.5 rounded-md border border-transparent hover:border-emerald-500/35 bg-[#F7FAFB] dark:bg-[#132333]/65 hover:bg-emerald-500/8 dark:hover:bg-emerald-400/10 transition-all duration-150 cursor-pointer"
+            className="group text-left px-2.5 py-2 rounded-md border border-transparent hover:border-emerald-500/35 bg-[#F7FAFB] dark:bg-[#132333]/65 hover:bg-emerald-500/8 dark:hover:bg-emerald-400/10 transition-all duration-150 cursor-pointer"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-medium">
@@ -709,9 +708,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       </section>
 
       {/* Top Summary Strip + Attached 7-Day Authorization Findings Sparkline */}
-      <section className="rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] divide-y divide-[#D3E0E6] dark:divide-[#1D3244]">
-        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#D3E0E6] dark:divide-[#1D3244]">
-          <div className="p-4 flex items-start justify-between gap-3">
+      <section className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="min-h-24 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] p-3 flex items-start justify-between gap-2">
             <div>
               <div className="text-xs text-[#5C7688] dark:text-[#89A4B8]">Repositories</div>
               <div className="mt-1 text-2xl font-display font-semibold tabular-nums text-[#0B1722] dark:text-white">
@@ -726,7 +724,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
           </div>
 
-          <div className="p-4 flex items-start justify-between gap-3">
+          <div className="min-h-24 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] p-3 flex items-start justify-between gap-2">
             <div>
               <div className="text-xs text-[#5C7688] dark:text-[#89A4B8]">Confirmed Findings</div>
               <div className="mt-1 text-2xl font-display font-semibold tabular-nums text-red-600 dark:text-red-400">
@@ -741,7 +739,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
           </div>
 
-          <div className="p-4 flex items-start justify-between gap-3">
+          <div className="min-h-24 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] p-3 flex items-start justify-between gap-2">
             <div>
               <div className="text-xs text-[#5C7688] dark:text-[#89A4B8]">Verification Pass Rate</div>
               <div className="mt-1 text-2xl font-display font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
@@ -756,7 +754,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
           </div>
 
-          <div className="p-4 flex items-start justify-between gap-3">
+          <div className="min-h-24 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] p-3 flex items-start justify-between gap-2">
             <div>
               <div className="text-xs text-[#5C7688] dark:text-[#89A4B8]">Blocked Actions</div>
               <div className="mt-1 text-2xl font-display font-semibold tabular-nums text-[#0B1722] dark:text-white">
@@ -770,10 +768,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <ShieldBan className="w-4 h-4 text-[#486274] dark:text-[#9BB3C4]" />
             </div>
           </div>
-        </div>
-
         {/* 7-Day Authorization Findings Trend Sparkline */}
-        <div className="px-4 py-3.5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        <div className="col-span-2 sm:col-span-4 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] px-3 py-2.5 grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
           <div className="lg:col-span-5 flex items-start justify-between gap-3">
             <div className="flex items-start gap-3 min-w-0">
               <div
@@ -893,11 +889,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       </section>
 
       {/* Main Split: Repositories Table + Severity Bar Chart + Layer Coverage Stage */}
-      <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <div className="xl:col-span-7 space-y-6">
+      <section className="grid grid-cols-1 xl:grid-cols-12 gap-3 items-start">
+        <div className="xl:col-span-7 space-y-3">
           {/* Indexed Repositories Table */}
           <div className="rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] overflow-hidden">
-            <div className="px-4 py-3 border-b border-[#D3E0E6] dark:border-[#1D3244] flex items-center justify-between gap-4">
+            <div className="px-3 py-2.5 border-b border-[#D3E0E6] dark:border-[#1D3244] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <FolderGit2 className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                 <h2 className="text-sm font-semibold text-[#0B1722] dark:text-white">
@@ -943,7 +939,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                           key={repo.id}
                           className="hover:bg-[#F7FAFB] dark:hover:bg-[#132333]/50 transition-colors"
                         >
-                          <td className="py-3 px-4">
+                          <td className="py-2.5 px-3">
                             <div className="flex items-start gap-2.5">
                               <div className="w-7 h-7 rounded-md bg-[#EBF2F5] dark:bg-[#132333] border border-[#D3E0E6] dark:border-[#1D3244] flex items-center justify-center shrink-0 mt-0.5">
                                 {repo.isSyntheticFixture ? (
@@ -963,16 +959,16 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                               </div>
                             </div>
                           </td>
-                          <td className="py-3 px-3 text-right font-mono tabular-nums text-[#486274] dark:text-[#89A4B8]">
+                          <td className="py-2.5 px-2.5 text-right font-mono tabular-nums text-[#486274] dark:text-[#89A4B8]">
                             {repo.totalFiles}
                           </td>
-                          <td className="py-3 px-3 text-right font-mono tabular-nums text-[#486274] dark:text-[#89A4B8]">
+                          <td className="py-2.5 px-2.5 text-right font-mono tabular-nums text-[#486274] dark:text-[#89A4B8]">
                             {repo.relevantLines}
                           </td>
-                          <td className="py-3 px-3 text-right font-mono tabular-nums text-[#486274] dark:text-[#89A4B8]">
+                          <td className="py-2.5 px-2.5 text-right font-mono tabular-nums text-[#486274] dark:text-[#89A4B8]">
                             {repo.sieIndexedCount}
                           </td>
-                          <td className="py-3 px-3 text-right font-mono tabular-nums">
+                          <td className="py-2.5 px-2.5 text-right font-mono tabular-nums">
                             <span
                               className={
                                 count > 0
@@ -983,7 +979,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                               {count}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-right">
+                          <td className="py-2.5 px-3 text-right">
                             <button
                               onClick={() => onStartQuickInvestigation(repo.id)}
                               className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border border-[#D3E0E6] dark:border-[#1D3244] hover:border-teal-600/40 hover:bg-teal-500/8 dark:hover:bg-teal-400/10 text-[#0B1722] dark:text-[#DCE9F0] transition-colors whitespace-nowrap cursor-pointer"
@@ -1003,7 +999,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
           {/* Findings by Severity Bar Chart */}
           <div className="rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] overflow-hidden">
-            <div className="px-4 py-3 border-b border-[#D3E0E6] dark:border-[#1D3244] flex flex-wrap items-center justify-between gap-2">
+            <div className="px-3 py-2.5 border-b border-[#D3E0E6] dark:border-[#1D3244] flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <BarChart3 className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                 <h2 className="text-sm font-semibold text-[#0B1722] dark:text-white">
@@ -1027,7 +1023,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </div>
             </div>
 
-            <div className="p-4">
+            <div className="p-3">
               {findings.length === 0 && (
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C7688] dark:text-[#89A4B8]">
                   <span>Run an audit to populate severity counts.</span>
@@ -1043,8 +1039,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   </button>
                 </div>
               )}
-              <div className="w-full min-w-0 h-44">
-                <ResponsiveContainer width="100%" height={176} minWidth={0}>
+              <div className="w-full min-w-0 h-36">
+                <ResponsiveContainer width="100%" height={144} minWidth={0}>
                   <BarChart
                     data={severityBuckets}
                     margin={{ top: 8, right: 12, left: -12, bottom: 0 }}
@@ -1089,7 +1085,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
             <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#D3E0E6] dark:divide-[#1D3244] border-t border-[#D3E0E6] dark:border-[#1D3244] bg-[#F7FAFB] dark:bg-[#132333]/50">
               {severityBuckets.map((bucket) => (
-                <div key={bucket.key} className="px-4 py-2.5 flex items-center justify-between gap-2">
+                <div key={bucket.key} className="px-3 py-2">
                   <div className="min-w-0">
                     <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">
                       {bucket.severity}
@@ -1098,19 +1094,151 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       {bucket.count}
                     </div>
                   </div>
-                  <span className="text-[11px] font-mono tabular-nums text-[#5C7688] dark:text-[#89A4B8]">
-                    {bucket.openCount} open
-                  </span>
                 </div>
               ))}
             </div>
           </div>
+          <div className="rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] overflow-hidden">
+            <div className="px-3 py-2.5 border-b border-[#D3E0E6] dark:border-[#1D3244] flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <h2 className="text-sm font-semibold text-[#0B1722] dark:text-white">
+                  Benchmark Suite
+                </h2>
+              </div>
+              {latestBenchmark && (
+                <span className="text-[11px] font-mono tabular-nums text-[#5C7688] dark:text-[#89A4B8]">
+                  Last run {new Date(latestBenchmark.runAt).toLocaleString()}
+                </span>
+              )}
+            </div>
+
+            {!latestBenchmark ? (
+              <div className="p-8 text-center space-y-3">
+                <div className="w-10 h-10 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-[#F7FAFB] dark:bg-[#132333] flex items-center justify-center mx-auto">
+                  <Play className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                </div>
+                <p className="text-xs text-[#486274] dark:text-[#89A4B8] max-w-md mx-auto">
+                  Run the benchmark to measure detection accuracy and test pass rates.
+                </p>
+                <button
+                  onClick={onRunBenchmark}
+                  disabled={runningBenchmark}
+                  className="px-4 py-2 text-xs font-medium rounded-md bg-teal-700 hover:bg-teal-800 text-white cursor-pointer transition-colors"
+                >
+                  {runningBenchmark ? 'Running...' : 'Run Benchmark'}
+                </button>
+              </div>
+            ) : (
+              <div>
+                <div className="grid grid-cols-3 sm:grid-cols-6 divide-x divide-y sm:divide-y-0 divide-[#D3E0E6] dark:divide-[#1D3244] border-b border-[#D3E0E6] dark:border-[#1D3244]">
+                  <div className="p-2.5">
+                    <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">Precision</div>
+                    <div className="text-base font-mono tabular-nums font-semibold text-[#0B1722] dark:text-white mt-0.5">
+                      {(latestBenchmark.precision * 100).toFixed(0)}%
+                    </div>
+                  </div>
+                  <div className="p-2.5">
+                    <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">Recall</div>
+                    <div className="text-base font-mono tabular-nums font-semibold text-[#0B1722] dark:text-white mt-0.5">
+                      {(latestBenchmark.recall * 100).toFixed(0)}%
+                    </div>
+                  </div>
+                  <div className="p-2.5">
+                    <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">Evidence</div>
+                    <div className="text-base font-mono tabular-nums font-semibold text-[#0B1722] dark:text-white mt-0.5">
+                      {(latestBenchmark.evidenceAccuracy * 100).toFixed(0)}%
+                    </div>
+                  </div>
+                  <div className="p-2.5">
+                    <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">Repaired</div>
+                    <div className="text-base font-mono tabular-nums font-semibold text-[#0B1722] dark:text-white mt-0.5">
+                      {(latestBenchmark.repairSuccessRate * 100).toFixed(0)}%
+                    </div>
+                  </div>
+                  <div className="p-2.5">
+                    <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">Tests Pass</div>
+                    <div className="text-base font-mono tabular-nums font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                      {(latestBenchmark.regressionTestPassRate * 100).toFixed(0)}%
+                    </div>
+                  </div>
+                  <div className="p-2.5">
+                    <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">Duration</div>
+                    <div className="text-base font-mono tabular-nums font-semibold text-[#0B1722] dark:text-white mt-0.5">
+                      {latestBenchmark.avgInvestigationMs}ms
+                    </div>
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-[#D3E0E6] dark:border-[#1D3244] text-[#5C7688] dark:text-[#89A4B8] bg-[#F7FAFB] dark:bg-[#132333]/65">
+                        <th className="py-2.5 px-4 font-medium">Fixture</th>
+                        <th className="py-2.5 px-3 font-medium">Expected Class</th>
+                        <th className="py-2.5 px-3 font-medium">Outcome</th>
+                        <th className="py-2.5 px-4 font-medium text-right">Run Time</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#D3E0E6] dark:divide-[#1D3244]">
+                      {latestBenchmark.details.map((row) => (
+                        <tr key={row.fixtureName} className="hover:bg-[#F7FAFB] dark:hover:bg-[#132333]/40 transition-colors">
+                          <td className="py-2.5 px-4 font-medium text-[#0B1722] dark:text-[#EFF6F8]">
+                            {row.fixtureName}
+                          </td>
+                          <td className="py-2.5 px-3 font-mono text-[#486274] dark:text-[#89A4B8]">
+                            {row.expectedCategory}
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <span
+                              className={`benchmark-result ${
+                                !row.detected || !row.verified
+                                  ? 'benchmark-result-failure'
+                                  : !row.repaired
+                                  ? 'benchmark-result-warning'
+                                  : 'benchmark-result-success'
+                              }`}
+                              aria-label={`Detection: ${row.detected ? 'detected' : 'not detected'}; repair: ${
+                                row.repaired ? 'applied' : 'skipped'
+                              }; verification: ${row.verified ? 'verified' : 'failed'}`}
+                              title={`Detection: ${row.detected ? 'detected' : 'not detected'}; repair: ${
+                                row.repaired ? 'applied' : 'skipped'
+                              }; verification: ${row.verified ? 'verified' : 'failed'}`}
+                            >
+                              {!row.detected || !row.verified ? (
+                                <ShieldAlert className="w-3.5 h-3.5" />
+                              ) : !row.repaired ? (
+                                <Activity className="w-3.5 h-3.5" />
+                              ) : (
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                              )}
+                              {!row.detected
+                                ? 'Not detected'
+                                : !row.verified
+                                ? 'Verification failed'
+                                : !row.repaired
+                                ? 'Repair skipped'
+                                : 'All checks passed'}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-4 text-right font-mono tabular-nums text-[#5C7688] dark:text-[#89A4B8]">
+                            {row.durationMs}ms
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Cross-Layer Architecture Stage + Rules */}
-        <div className="xl:col-span-5 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] divide-y divide-[#D3E0E6] dark:divide-[#1D3244] overflow-hidden">
+        <div className="xl:col-span-5 space-y-3">
+          <div className="rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] divide-y divide-[#D3E0E6] dark:divide-[#1D3244] overflow-hidden">
           {/* Compact Isometric Architectural Visual Header */}
-          <div className="relative h-52 bg-[#060E16] overflow-hidden">
+          <div className="relative h-44 bg-[#060E16] overflow-hidden">
             {!failedLayerImages[selectedLayer.id] ? (
               <img
                 key={selectedLayer.id}
@@ -1127,7 +1255,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <Layers className="w-10 h-10 text-teal-400/40" />
               </div>
             )}
-            <div className="absolute inset-x-0 bottom-0 px-4 py-3 bg-[#060E16]/85 border-t border-white/10 backdrop-blur-xs flex items-center justify-between gap-3">
+            <div className="absolute inset-x-0 bottom-0 px-3 py-2.5 bg-[#060E16]/85 border-t border-white/10 backdrop-blur-xs flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-md bg-teal-500/20 border border-teal-400/35 flex items-center justify-center shrink-0">
                   <SelectedLayerIcon className="w-4 h-4 text-teal-300" />
@@ -1151,7 +1279,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
           </div>
 
-          <div className="p-4 space-y-3">
+          <div className="p-3 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-[#0B1722] dark:text-white">
                 Layer Coverage
@@ -1212,7 +1340,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <button
                   key={item.title}
                   onClick={() => onNavigate(item.target)}
-                  className="group w-full px-4 py-3 text-left flex items-start justify-between gap-3 hover:bg-[#F7FAFB] dark:hover:bg-[#132333]/55 transition-colors cursor-pointer"
+                  className="group w-full px-3 py-2.5 text-left flex items-start justify-between gap-3 hover:bg-[#F7FAFB] dark:hover:bg-[#132333]/55 transition-colors cursor-pointer"
                 >
                   <div className="flex items-start gap-2.5">
                     <RuleIcon className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 mt-0.5 shrink-0" />
@@ -1231,147 +1359,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             })}
           </div>
         </div>
-      </section>
-
-      {/* Bottom Split: Benchmark Results + Recent Audit Events */}
-      <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <div className="xl:col-span-7 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#D3E0E6] dark:border-[#1D3244] flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <h2 className="text-sm font-semibold text-[#0B1722] dark:text-white">
-                Benchmark Suite
-              </h2>
-            </div>
-            {latestBenchmark && (
-              <span className="text-[11px] font-mono tabular-nums text-[#5C7688] dark:text-[#89A4B8]">
-                Last run {new Date(latestBenchmark.runAt).toLocaleString()}
-              </span>
-            )}
-          </div>
-
-          {!latestBenchmark ? (
-            <div className="p-8 text-center space-y-3">
-              <div className="w-10 h-10 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-[#F7FAFB] dark:bg-[#132333] flex items-center justify-center mx-auto">
-                <Play className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-              </div>
-              <p className="text-xs text-[#486274] dark:text-[#89A4B8] max-w-md mx-auto">
-                Run the benchmark to measure detection accuracy and test pass rates.
-              </p>
-              <button
-                onClick={onRunBenchmark}
-                disabled={runningBenchmark}
-                className="px-4 py-2 text-xs font-medium rounded-md bg-teal-700 hover:bg-teal-800 text-white cursor-pointer transition-colors"
-              >
-                {runningBenchmark ? 'Running...' : 'Run Benchmark'}
-              </button>
-            </div>
-          ) : (
-            <div>
-              <div className="grid grid-cols-3 sm:grid-cols-6 divide-x divide-y sm:divide-y-0 divide-[#D3E0E6] dark:divide-[#1D3244] border-b border-[#D3E0E6] dark:border-[#1D3244]">
-                <div className="p-3">
-                  <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">Precision</div>
-                  <div className="text-base font-mono tabular-nums font-semibold text-[#0B1722] dark:text-white mt-0.5">
-                    {(latestBenchmark.precision * 100).toFixed(0)}%
-                  </div>
-                </div>
-                <div className="p-3">
-                  <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">Recall</div>
-                  <div className="text-base font-mono tabular-nums font-semibold text-[#0B1722] dark:text-white mt-0.5">
-                    {(latestBenchmark.recall * 100).toFixed(0)}%
-                  </div>
-                </div>
-                <div className="p-3">
-                  <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">Evidence</div>
-                  <div className="text-base font-mono tabular-nums font-semibold text-[#0B1722] dark:text-white mt-0.5">
-                    {(latestBenchmark.evidenceAccuracy * 100).toFixed(0)}%
-                  </div>
-                </div>
-                <div className="p-3">
-                  <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">Repaired</div>
-                  <div className="text-base font-mono tabular-nums font-semibold text-[#0B1722] dark:text-white mt-0.5">
-                    {(latestBenchmark.repairSuccessRate * 100).toFixed(0)}%
-                  </div>
-                </div>
-                <div className="p-3">
-                  <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">Tests Pass</div>
-                  <div className="text-base font-mono tabular-nums font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                    {(latestBenchmark.regressionTestPassRate * 100).toFixed(0)}%
-                  </div>
-                </div>
-                <div className="p-3">
-                  <div className="text-[11px] text-[#5C7688] dark:text-[#89A4B8]">Duration</div>
-                  <div className="text-base font-mono tabular-nums font-semibold text-[#0B1722] dark:text-white mt-0.5">
-                    {latestBenchmark.avgInvestigationMs}ms
-                  </div>
-                </div>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-[#D3E0E6] dark:border-[#1D3244] text-[#5C7688] dark:text-[#89A4B8] bg-[#F7FAFB] dark:bg-[#132333]/65">
-                      <th className="py-2.5 px-4 font-medium">Fixture</th>
-                      <th className="py-2.5 px-3 font-medium">Expected Class</th>
-                      <th className="py-2.5 px-3 font-medium">Detected</th>
-                      <th className="py-2.5 px-3 font-medium">Repaired</th>
-                      <th className="py-2.5 px-3 font-medium">Verified</th>
-                      <th className="py-2.5 px-4 font-medium text-right">Time</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#D3E0E6] dark:divide-[#1D3244]">
-                    {latestBenchmark.details.map((row) => (
-                      <tr key={row.fixtureName} className="hover:bg-[#F7FAFB] dark:hover:bg-[#132333]/40 transition-colors">
-                        <td className="py-2.5 px-4 font-medium text-[#0B1722] dark:text-[#EFF6F8]">
-                          {row.fixtureName}
-                        </td>
-                        <td className="py-2.5 px-3 font-mono text-[#486274] dark:text-[#89A4B8]">
-                          {row.expectedCategory}
-                        </td>
-                        <td className="py-2.5 px-3">
-                          {row.detected ? (
-                            <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                              <CheckCircle2 className="w-3.5 h-3.5" /> Yes
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 text-red-600 dark:text-red-400">
-                              <ShieldAlert className="w-3.5 h-3.5" /> No
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-2.5 px-3">
-                          {row.repaired ? (
-                            <span className="text-emerald-600 dark:text-emerald-400">Applied</span>
-                          ) : (
-                            <span className="text-[#5C7688]">Skipped</span>
-                          )}
-                        </td>
-                        <td className="py-2.5 px-3">
-                          {row.verified ? (
-                            <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                              Verified
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 text-red-600 dark:text-red-400">
-                              <Ban className="w-3.5 h-3.5" /> Failed
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-2.5 px-4 text-right font-mono tabular-nums text-[#5C7688] dark:text-[#89A4B8]">
-                          {row.durationMs}ms
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Recent Audit Events + Runtime Summary */}
-        <div className="xl:col-span-5 rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#D3E0E6] dark:border-[#1D3244] flex items-center justify-between gap-2">
+        <div className="rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] overflow-hidden">
+          <div className="px-3 py-2.5 border-b border-[#D3E0E6] dark:border-[#1D3244] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Activity className="w-4 h-4 text-teal-700 dark:text-teal-400" />
               <h2 className="text-sm font-semibold text-[#0B1722] dark:text-white">
@@ -1386,32 +1375,36 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </button>
           </div>
 
-          <div className="divide-y divide-[#D3E0E6] dark:divide-[#1D3244] max-h-[340px] overflow-y-auto">
+          <div className="divide-y divide-[#D3E0E6] dark:divide-[#1D3244] max-h-[300px] overflow-y-auto">
             {recentLogs.length === 0 ? (
               <div className="p-6 text-xs text-[#5C7688] text-center">No audit events recorded yet.</div>
             ) : (
               recentLogs.slice(0, 7).map((log) => (
-                <div key={log.id} className="px-4 py-3 text-xs space-y-1 hover:bg-[#F7FAFB] dark:hover:bg-[#132333]/40 transition-colors">
+                <div key={log.id} className="px-3 py-2.5 text-xs space-y-1 hover:bg-[#F7FAFB] dark:hover:bg-[#132333]/40 transition-colors">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-mono font-medium text-[#0B1722] dark:text-[#EFF6F8]">
                       {log.decision === 'blocked' ? (
                         <ShieldBan className="w-3.5 h-3.5 text-red-500 shrink-0" />
                       ) : log.decision === 'approved' ? (
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                      ) : log.decision === 'allowed' ? (
+                        <Activity className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                       ) : (
                         <Activity className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
                       )}
                       {log.actionType}
                     </span>
                     <span
-                      className={`font-mono uppercase text-[11px] ${
+                      className={`decision-badge font-mono uppercase ${
                         log.decision === 'blocked'
-                          ? 'text-red-600 dark:text-red-400 font-semibold'
+                          ? 'decision-blocked'
+                          : log.decision === 'allowed'
+                          ? 'decision-allowed'
                           : log.decision === 'approved'
-                          ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+                          ? 'decision-approved'
                           : log.decision === 'rejected'
-                          ? 'text-amber-600 dark:text-amber-400'
-                          : 'text-[#5C7688] dark:text-[#89A4B8]'
+                          ? 'decision-rejected'
+                          : 'decision-neutral'
                       }`}
                     >
                       {log.decision}
@@ -1426,7 +1419,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             )}
           </div>
         </div>
+        </div>
       </section>
+
+
     </div>
   );
 };

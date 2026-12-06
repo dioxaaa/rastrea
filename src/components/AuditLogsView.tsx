@@ -124,14 +124,16 @@ export const AuditLogsView: React.FC<AuditLogsViewProps> = ({ logs, onRefresh })
                     </td>
                     <td className="py-2.5 px-3 font-mono uppercase whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center gap-1 ${
+                        className={`decision-badge font-mono uppercase ${
                           log.decision === 'blocked'
-                            ? 'text-red-600 dark:text-red-400 font-semibold'
+                            ? 'decision-blocked'
+                            : log.decision === 'allowed'
+                            ? 'decision-allowed'
                             : log.decision === 'approved'
-                            ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+                            ? 'decision-approved'
                             : log.decision === 'rejected'
-                            ? 'text-amber-600 dark:text-amber-400'
-                            : 'text-[#5C7688] dark:text-[#89A4B8]'
+                            ? 'decision-rejected'
+                            : 'decision-neutral'
                         }`}
                       >
                         {log.decision === 'blocked' ? (
