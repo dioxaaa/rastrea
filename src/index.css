@@ -40,7 +40,7 @@
     --hairline: #D2CEBA;
     --ink-primary: #2A2B22;
     --ink-muted: #686853;
-    --accent-primary: #687447;
+    --accent-primary: #756946;
     --accent-secondary: #637E69;
     --brand-brass: #A68B45;
     --chart-positive: #6F8F78;
@@ -395,14 +395,14 @@
 }
 .rastrea-app [class~="bg-teal-700"],
 .rastrea-app [class~="bg-teal-600"] {
-  background-color: #687447 !important;
+  background-color: #72613D !important;
 }
 .dark .rastrea-app [class~="bg-teal-700"],
 .dark .rastrea-app [class~="bg-teal-600"] {
-  background-color: #687447 !important;
+  background-color: #847444 !important;
 }
 .rastrea-app [class~="hover:bg-teal-800"]:hover {
-  background-color: #56613B !important;
+  background-color: #5D4F32 !important;
 }
 .rastrea-app [class~="bg-teal-500/10"],
 .rastrea-app [class~="bg-teal-500/20"],
@@ -488,10 +488,10 @@
   border-color: color-mix(in srgb, var(--brand-brass) 48%, transparent) !important;
 }
 .rastrea-app [class~="rounded-lg"] {
-  border-radius: 16px;
+  border-radius: 14px;
 }
 .rastrea-app [class~="rounded-md"] {
-  border-radius: 10px;
+  border-radius: 9px;
 }
 .rastrea-app [class~="rounded-sm"] {
   border-radius: 5px;
@@ -513,12 +513,7 @@
 
 @media (max-width: 640px) {
   .rastrea-app [class~="rounded-lg"] {
-    border-radius: 13px;
-  }
-
-  .rastrea-main {
-    padding-top: 1.25rem;
-    padding-bottom: 1.25rem;
+    border-radius: 11px;
   }
 
   .rastrea-main::before {
