@@ -36,6 +36,10 @@ class TestPythonBackend(unittest.TestCase):
             PermissionGuard.assert_action_allowed("push_branch")
         with self.assertRaises(ApprovalRequiredError):
             PermissionGuard.assert_action_allowed("apply_patch")
+        with self.assertRaises(ApprovalRequiredError):
+            PermissionGuard.assert_action_allowed("future_unclassified_action")
+        PermissionGuard.assert_action_allowed("inspect_file")
+        PermissionGuard.assert_action_allowed("generate_audit_report")
         with self.assertRaises(BlockedActionError):
             resolve_confined_path("/tmp/base", "../../etc/passwd")
         with self.assertRaises(BlockedActionError):

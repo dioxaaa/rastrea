@@ -59,7 +59,13 @@ export const RepairCenterView: React.FC<RepairCenterViewProps> = ({
       setLastVerification(res.verification);
       await onRefresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      const message = err instanceof Error ? err.message : String(err);
+      if (message.startsWith('Repair plan not found:')) {
+        await onRefresh();
+        setError('This repair plan is no longer available on the server. The repair list was refreshed; generate a new plan if needed.');
+      } else {
+        setError(message);
+      }
     } finally {
       setBusy(false);
     }

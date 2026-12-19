@@ -48,8 +48,10 @@ async function withOfflineRead<T>(
     onSuccess(val);
     return val;
   } catch (err) {
-    const cached = fallback();
-    if (cached !== undefined) return cached;
+    if (err instanceof TypeError) {
+      const cached = fallback();
+      if (cached !== undefined) return cached;
+    }
     throw err;
   }
 }

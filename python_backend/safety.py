@@ -58,8 +58,28 @@ APPROVAL_REQUIRED_ACTIONS = {
     "write_test",
     "install_dependencies",
     "run_repository_tests",
+    "run_targeted_tests",
     "run_build",
     "modify_db_migrations",
+}
+
+READ_ONLY_ACTIONS = {
+    "search_repository",
+    "semantic_search",
+    "inspect_file",
+    "inspect_symbol",
+    "find_api_routes",
+    "inspect_authentication",
+    "inspect_role_definitions",
+    "inspect_database_policies",
+    "inspect_dependencies",
+    "inspect_tests",
+    "build_authorization_graph",
+    "analyze_access_consistency",
+    "generate_repair_plan",
+    "generate_patch",
+    "inspect_diff",
+    "generate_audit_report",
 }
 
 
@@ -316,3 +336,17 @@ class PermissionGuard:
                 raise ApprovalRequiredError(
                     f'Action "{action}" requires explicit human approval (current status: {status}).'
                 )
+
+        elif action not in READ_ONLY_ACTIONS:
+            AuditService.log(
+                repository_id=repository_id,
+                actor=actor,
+                action_type=action,
+                resource_type="repair_plan",
+                resource_id=res_id,
+                decision="blocked",
+                details=f'Action "{action}" attempted without an approved repair plan ID.',
+            )
+            raise ApprovalRequiredError(
+                f'Explicit human approval is required before executing unclassified action "{action}".'
+            )
