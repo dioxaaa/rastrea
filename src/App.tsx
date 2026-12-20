@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   Sun,
   Moon,
-  LayoutGrid,
+  Home,
+  LayoutDashboard,
   FolderGit2,
   SearchCode,
   Network,
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react';
 import { api } from './lib/api';
 import { OverviewView } from './components/OverviewView';
+import { HomeView } from './components/HomeView';
 import { RepositoriesView } from './components/RepositoriesView';
 import { InvestigationsView } from './components/InvestigationsView';
 import { AuthorizationGraphView } from './components/AuthorizationGraphView';
@@ -46,6 +48,7 @@ import type {
 } from '../shared/types';
 
 type NavKey =
+  | 'home'
   | 'overview'
   | 'repositories'
   | 'investigations'
@@ -69,7 +72,8 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Workspace',
     items: [
-      { key: 'overview', label: 'Overview', icon: LayoutGrid },
+      { key: 'home', label: 'Overview', icon: Home },
+      { key: 'overview', label: 'Dashboard', icon: LayoutDashboard },
       { key: 'repositories', label: 'Repositories', icon: FolderGit2 },
       { key: 'investigations', label: 'Investigations', icon: SearchCode },
     ],
@@ -93,7 +97,8 @@ const NAV_GROUPS: NavGroup[] = [
 ];
 
 const SECTION_LABELS: Record<NavKey, string> = {
-  overview: 'Overview',
+  home: 'Overview',
+  overview: 'Dashboard',
   repositories: 'Repositories',
   investigations: 'Investigations',
   graph: 'Authorization Topology',
@@ -105,7 +110,9 @@ const SECTION_LABELS: Record<NavKey, string> = {
 };
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<NavKey>('overview');
+  const [activeTab, setActiveTab] = useState<NavKey>(() =>
+    window.location.pathname === '/dashboard' ? 'overview' : 'home',
+  );
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -181,6 +188,14 @@ export default function App() {
     refreshAll();
   }, [refreshAll]);
 
+  useEffect(() => {
+    const syncRoute = () => {
+      setActiveTab(window.location.pathname === '/dashboard' ? 'overview' : 'home');
+    };
+    window.addEventListener('popstate', syncRoute);
+    return () => window.removeEventListener('popstate', syncRoute);
+  }, []);
+
   const handleQuickInvestigation = async (repoId: string) => {
     if (!repoId) return;
     setActionError(null);
@@ -215,6 +230,10 @@ export default function App() {
   };
 
   const navigateTo = useCallback((tab: NavKey) => {
+    const nextPath = tab === 'home' ? '/' : '/dashboard';
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+    }
     setActiveTab(tab);
     setMobileMenuOpen(false);
   }, []);
@@ -256,6 +275,10 @@ export default function App() {
         case 'o':
           e.preventDefault();
           navigateTo('overview');
+          break;
+        case 'h':
+          e.preventDefault();
+          navigateTo('home');
           break;
         case 'r':
           e.preventDefault();
@@ -334,6 +357,10 @@ export default function App() {
   const pendingApprovalsCount = repairs.filter((r) => r.approval?.status === 'pending').length;
   const activeRepo = repositories.find((r) => r.id === selectedRepoId);
 
+  if (activeTab === 'home') {
+    return <HomeView onNavigate={navigateTo} />;
+  }
+
   const renderNavContent = () => (
     <div className="flex flex-col h-full">
       <div
@@ -344,7 +371,7 @@ export default function App() {
         }`}
       >
         <button
-          onClick={() => navigateTo('overview')}
+          onClick={() => navigateTo('home')}
           className="flex items-center justify-center bg-transparent cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 rounded-sm"
           title="RASTREA"
         >
@@ -497,7 +524,7 @@ export default function App() {
             </button>
             <div className="flex items-center gap-2 text-xs min-w-0">
               <button
-                onClick={() => navigateTo('overview')}
+                onClick={() => navigateTo('home')}
                 className="hidden sm:block font-display font-semibold text-[#0B1722] dark:text-[#EFF6F8] hover:text-teal-700 dark:hover:text-teal-300 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
               >
                 RASTREA

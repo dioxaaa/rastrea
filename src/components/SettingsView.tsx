@@ -19,6 +19,7 @@ import { api } from '../lib/api';
 import { offlineStore } from '../lib/offlineStore';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { PWAInstallButton } from './PWAInstallButton';
+import { MCPServersPanel } from './MCPServersPanel';
 import type { SIEHealthStatus } from '../../shared/types';
 
 interface SettingsViewProps {
@@ -104,7 +105,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             Settings &amp; Runtime
           </h1>
           <p className="text-xs text-[#486274] dark:text-[#89A4B8] mt-0.5">
-            Runtime health, offline cache, and safety rules.
+            Runtime health, external tool connections, offline cache, and safety rules.
           </p>
         </div>
       </div>
@@ -334,6 +335,8 @@ python3 -m python_backend.server --port 3000
           </div>
         </div>
       </div>
+
+      <MCPServersPanel />
 
       {/* Permission Boundaries */}
       <div className="rounded-lg border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824] overflow-hidden">

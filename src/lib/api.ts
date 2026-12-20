@@ -67,7 +67,58 @@ export type OverviewResponse = {
   latestBenchmark: BenchmarkMetrics | null;
 };
 
+export interface MCPTool {
+  name: string;
+  title: string;
+  description: string;
+  inputSchema: Record<string, unknown>;
+  annotations: Record<string, unknown>;
+  requiresApproval: boolean;
+  enabled: boolean;
+}
+
+export interface MCPServer {
+  id: string;
+  name: string;
+  transport: 'stdio' | 'streamable_http';
+  enabled: boolean;
+  status: 'disconnected' | 'connecting' | 'connected' | 'error';
+  lastError: string | null;
+  lastConnectedAt: string | null;
+  tools: MCPTool[];
+}
+
+export interface MCPClientConfig {
+  command: string;
+  args: string[];
+}
+
+export type MCPServerInput = {
+  name: string;
+  transport: 'stdio' | 'streamable_http';
+  trusted: boolean;
+  command?: string;
+  args?: string[];
+  env?: Record<string, string>;
+  url?: string;
+  headers?: Record<string, string>;
+};
+
+export type MCPToolCallResult =
+  | { approvalRequired: true; error: string; approvalToken: string }
+  | {
+      approvalRequired?: false;
+      serverId: string;
+      toolName: string;
+      isError: boolean;
+      content: Array<{ type: string; text?: string }>;
+      structuredContent: unknown;
+      truncated?: boolean;
+    };
+
 export const api = {
+  getMcpClientConfig: () => request<MCPClientConfig>('/api/mcp/client-config'),
+
   getOverview: () =>
     withOfflineRead<OverviewResponse>(
       () => request<OverviewResponse>('/api/overview'),
@@ -86,6 +137,69 @@ export const api = {
       error: string | null;
       sie: SIEHealthStatus;
     }>('/api/sie/sync-all', { method: 'POST' }),
+
+  listMcpServers: () => request<MCPServer[]>('/api/mcp/servers'),
+
+  addMcpServer: (server: MCPServerInput) =>
+    request<MCPServer>('/api/mcp/servers', {
+      method: 'POST',
+      body: JSON.stringify(server),
+    }),
+
+  connectMcpServer: (serverId: string) =>
+    request<MCPServer>(`/api/mcp/servers/${encodeURIComponent(serverId)}/connect`, {
+      method: 'POST',
+    }),
+
+  disconnectMcpServer: (serverId: string) =>
+    request<MCPServer>(`/api/mcp/servers/${encodeURIComponent(serverId)}/disconnect`, {
+      method: 'POST',
+    }),
+
+  setMcpServerEnabled: (serverId: string, enabled: boolean) =>
+    request<MCPServer>(`/api/mcp/servers/${encodeURIComponent(serverId)}/enabled`, {
+      method: 'POST',
+      body: JSON.stringify({ enabled }),
+    }),
+
+  setMcpToolEnabled: (serverId: string, toolName: string, enabled: boolean) =>
+    request<MCPServer>(
+      `/api/mcp/servers/${encodeURIComponent(serverId)}/tools/${encodeURIComponent(toolName)}/enabled`,
+      { method: 'POST', body: JSON.stringify({ enabled }) }
+    ),
+
+  removeMcpServer: (serverId: string) =>
+    request<{ removed: boolean }>(`/api/mcp/servers/${encodeURIComponent(serverId)}`, {
+      method: 'DELETE',
+    }),
+
+  async callMcpTool(
+    serverId: string,
+    toolName: string,
+    args: Record<string, unknown>,
+    approvalToken?: string
+  ): Promise<MCPToolCallResult> {
+    const response = await fetch(
+      `/api/mcp/servers/${encodeURIComponent(serverId)}/tools/${encodeURIComponent(toolName)}/call`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ arguments: args, approvalToken }),
+      }
+    );
+    const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+    if (response.status === 409 && data.code === 'MCP_APPROVAL_REQUIRED') {
+      return {
+        approvalRequired: true,
+        error: String(data.error || 'This MCP action requires your approval.'),
+        approvalToken: String(data.approvalToken || ''),
+      };
+    }
+    if (!response.ok) {
+      throw new Error(String(data.error || `HTTP ${response.status}`));
+    }
+    return data as MCPToolCallResult;
+  },
 
   listRepositories: async () => {
     const res = await withOfflineRead<Repository[]>(

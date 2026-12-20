@@ -30,9 +30,15 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
     title: 'Navigation',
     items: [
       {
-        keys: ['O'],
+        keys: ['H'],
         label: 'Overview',
-        description: 'Open security posture dashboard',
+        description: 'Open the RASTREA introduction and MCP setup guide',
+        actionId: 'nav:home',
+      },
+      {
+        keys: ['O'],
+        label: 'Dashboard',
+        description: 'Open security posture analytics',
         actionId: 'nav:overview',
       },
       {

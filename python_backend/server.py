@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import ipaddress
 import json
 import mimetypes
 import os
@@ -33,6 +34,7 @@ from .analyzer import (
     RepositoryService,
 )
 from .db import ROOT_DIR, _db_lock, get_db, now_iso
+from .mcp_integration import MCPApprovalRequired, MCPIntegrationService
 from .safety import ApprovalRequiredError, AuditService, BlockedActionError, PermissionGuard, redact_secrets
 from .sie_client import SIERetrievalService
 
@@ -146,10 +148,32 @@ class RastreaHandler(BaseHTTPRequestHandler):
         msg = redact_secrets(str(err))
         if isinstance(err, BlockedActionError):
             self._send_json(403, {"error": msg, "code": "BLOCKED_SAFETY_POLICY"})
+        elif isinstance(err, MCPApprovalRequired):
+            self._send_json(409, {
+                "error": msg,
+                "code": "MCP_APPROVAL_REQUIRED",
+                "approvalToken": err.approval_token,
+            })
         elif isinstance(err, ApprovalRequiredError):
             self._send_json(409, {"error": msg, "code": "HUMAN_APPROVAL_REQUIRED"})
         else:
             self._send_json(400, {"error": msg})
+
+    def _require_local_mcp_client(self) -> bool:
+        try:
+            peer = ipaddress.ip_address(self.client_address[0].split("%")[0])
+        except ValueError:
+            return False
+        if not peer.is_loopback:
+            return False
+        forwarded = self.headers.get("X-Forwarded-For")
+        if forwarded:
+            try:
+                client_ip = ipaddress.ip_address(forwarded.split(",", 1)[0].strip())
+            except ValueError:
+                return False
+            return client_ip.is_loopback
+        return True
 
     def _serve_dist(self, req_path: str) -> None:
         if not DIST_DIR.exists():
@@ -184,6 +208,23 @@ class RastreaHandler(BaseHTTPRequestHandler):
             return
 
         try:
+            if path == "/api/mcp/servers":
+                if not self._require_local_mcp_client():
+                    self._send_json(403, {"error": "MCP server management is available only to local clients."})
+                    return
+                self._send_json(200, MCPIntegrationService.list_servers())
+                return
+
+            if path == "/api/mcp/client-config":
+                if not self._require_local_mcp_client():
+                    self._send_json(403, {"error": "MCP setup configuration is available only to local clients."})
+                    return
+                self._send_json(200, {
+                    "command": sys.executable,
+                    "args": [str(Path(__file__).resolve().with_name("mcp_server.py"))],
+                })
+                return
+
             if path == "/api/health":
                 sie = SIERetrievalService.check_health()
                 self._send_json(200, {
@@ -400,6 +441,21 @@ class RastreaHandler(BaseHTTPRequestHandler):
                     "version": "1.1.0",
                     "runtime": f"Python {platform.python_version()}",
                     "agentTools": AGENT_TOOL_NAMES,
+                    "mcp": {
+                        "transports": ["stdio", "streamable_http"],
+                        "localOnly": True,
+                        "endpoints": [
+                            "GET /api/mcp/servers",
+                            "GET /api/mcp/client-config",
+                            "POST /api/mcp/servers",
+                            "POST /api/mcp/servers/{id}/connect",
+                            "POST /api/mcp/servers/{id}/disconnect",
+                            "POST /api/mcp/servers/{id}/enabled",
+                            "POST /api/mcp/servers/{id}/tools/{name}/enabled",
+                            "POST /api/mcp/servers/{id}/tools/{name}/call",
+                            "DELETE /api/mcp/servers/{id}",
+                        ],
+                    },
                 })
                 return
 
@@ -411,6 +467,61 @@ class RastreaHandler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         try:
             body = self._read_json()
+
+            if path.startswith("/api/mcp/"):
+                if not self._require_local_mcp_client():
+                    self._send_json(403, {"error": "MCP server management is available only to local clients."})
+                    return
+                if path == "/api/mcp/servers":
+                    self._send_json(201, MCPIntegrationService.add_server(body))
+                    return
+
+                match = re.fullmatch(r"/api/mcp/servers/([^/]+)/connect", path)
+                if match:
+                    self._send_json(200, MCPIntegrationService.connect(match.group(1)))
+                    return
+
+                match = re.fullmatch(r"/api/mcp/servers/([^/]+)/disconnect", path)
+                if match:
+                    self._send_json(200, MCPIntegrationService.disconnect(match.group(1)))
+                    return
+
+                match = re.fullmatch(r"/api/mcp/servers/([^/]+)/enabled", path)
+                if match:
+                    self._send_json(
+                        200,
+                        MCPIntegrationService.set_enabled(match.group(1), body.get("enabled")),
+                    )
+                    return
+
+                match = re.fullmatch(r"/api/mcp/servers/([^/]+)/tools/([^/]+)/enabled", path)
+                if match:
+                    from urllib.parse import unquote
+
+                    self._send_json(
+                        200,
+                        MCPIntegrationService.set_tool_enabled(
+                            match.group(1), unquote(match.group(2)), body.get("enabled")
+                        ),
+                    )
+                    return
+
+                match = re.fullmatch(r"/api/mcp/servers/([^/]+)/tools/([^/]+)/call", path)
+                if match:
+                    from urllib.parse import unquote
+
+                    self._send_json(
+                        200,
+                        MCPIntegrationService.call_tool(
+                            match.group(1),
+                            unquote(match.group(2)),
+                            body.get("arguments", {}),
+                            body.get("approvalToken"),
+                        ),
+                    )
+                    return
+                self._send_json(404, {"error": "Unknown MCP server endpoint."})
+                return
 
             if path == "/api/sie/check":
                 sie = SIERetrievalService.check_health(True)
@@ -552,6 +663,21 @@ class RastreaHandler(BaseHTTPRequestHandler):
                 return
 
             self._send_json(404, {"error": f"Unknown API endpoint: {path}"})
+        except Exception as err:
+            self._handle_error(err)
+
+    def do_DELETE(self) -> None:  # noqa: N802
+        path = urlparse(self.path).path
+        if not self._require_local_mcp_client():
+            self._send_json(403, {"error": "MCP server management is available only to local clients."})
+            return
+        match = re.fullmatch(r"/api/mcp/servers/([^/]+)", path)
+        if not match:
+            self._send_json(404, {"error": "Unknown API endpoint."})
+            return
+        try:
+            MCPIntegrationService.remove_server(match.group(1))
+            self._send_json(200, {"removed": True})
         except Exception as err:
             self._handle_error(err)
 

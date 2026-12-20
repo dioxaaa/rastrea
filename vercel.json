@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "pnpm run build",
+  "functions": {
+    "api/[...path].py": {
+      "includeFiles": "{python_backend/**,mcp_service/**}"
+    }
+  }
+}

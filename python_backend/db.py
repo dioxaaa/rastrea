@@ -6,13 +6,33 @@ import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any, TypeAlias
+
+import psycopg
+from psycopg.rows import dict_row
 
 ROOT_DIR = Path(os.getcwd()).resolve()
 DATA_DIR = ROOT_DIR / ".rastrea"
 DB_PATH = DATA_DIR / "rastrea.db"
 
 _db_lock = threading.RLock()
-_conn: sqlite3.Connection | None = None
+
+
+class PostgresConnection:
+    def __init__(self, connection: psycopg.Connection[Any]) -> None:
+        self._connection = connection
+
+    def execute(self, sql: str, parameters: tuple[Any, ...] = ()) -> Any:
+        return self._connection.execute(sql.replace("?", "%s"), parameters)
+
+    def executescript(self, sql: str) -> None:
+        for statement in sql.split(";"):
+            if statement.strip():
+                self.execute(statement)
+
+
+DatabaseConnection: TypeAlias = sqlite3.Connection | PostgresConnection
+_conn: DatabaseConnection | None = None
 
 
 def now_iso() -> str:
@@ -348,11 +368,27 @@ MIGRATIONS: list[tuple[str, str]] = [
 ]
 
 
-def get_db() -> sqlite3.Connection:
+def get_db() -> DatabaseConnection:
     global _conn
     with _db_lock:
         if _conn is not None:
             return _conn
+        database_url = os.environ.get("DATABASE_URL")
+        if database_url:
+            connection = psycopg.connect(database_url, autocommit=True, row_factory=dict_row)
+            conn = PostgresConnection(connection)
+            advisory_lock = (0x52415354524541,)
+            conn.execute("SELECT pg_advisory_lock(?)", advisory_lock)
+            try:
+                _run_migrations(conn)
+                _seed_defaults(conn)
+            finally:
+                conn.execute("SELECT pg_advisory_unlock(?)", advisory_lock)
+            _conn = conn
+            return conn
+        if os.environ.get("VERCEL"):
+            raise RuntimeError("DATABASE_URL must be configured for the Vercel runtime.")
+
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         try:
             os.chmod(DATA_DIR, 0o700)
@@ -372,7 +408,7 @@ def get_db() -> sqlite3.Connection:
         return conn
 
 
-def _run_migrations(conn: sqlite3.Connection) -> None:
+def _run_migrations(conn: DatabaseConnection) -> None:
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -386,12 +422,12 @@ def _run_migrations(conn: sqlite3.Connection) -> None:
         if mig_id not in applied:
             conn.executescript(sql)
             conn.execute(
-                "INSERT OR IGNORE INTO schema_migrations (id, applied_at) VALUES (?, ?)",
+                "INSERT INTO schema_migrations (id, applied_at) VALUES (?, ?) ON CONFLICT DO NOTHING",
                 (mig_id, now_iso()),
             )
 
 
-def _seed_defaults(conn: sqlite3.Connection) -> None:
+def _seed_defaults(conn: DatabaseConnection) -> None:
     row = conn.execute("SELECT COUNT(*) as c FROM organizations").fetchone()
     if row["c"] == 0:
         now = now_iso()

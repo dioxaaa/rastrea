@@ -19,6 +19,7 @@ from .analyzer import (
     RepositoryService,
 )
 from .db import DATA_DIR, _db_lock, get_db, new_id, now_iso
+from .mcp_integration import MCPIntegrationService
 from .safety import AuditService, PermissionGuard, redact_secrets, resolve_confined_path, validate_safe_repo_url
 from .sie_client import SIERetrievalService
 
@@ -44,6 +45,7 @@ AGENT_TOOL_NAMES = [
     "run_repository_tests",
     "run_build",
     "generate_audit_report",
+    "invoke_mcp_tool",
 ]
 
 _sse_lock = threading.Lock()
@@ -560,6 +562,20 @@ class InvestigationAgent:
                     "pendingApprovals": sum(1 for p in plans if p.get("approval") and p["approval"]["status"] == "pending"),
                 }
                 summary = f"Generated audit report: {data['confirmedFindings']} confirmed, {data['pendingApprovals']} awaiting human approval."
+            elif tool_name == "invoke_mcp_tool":
+                result = MCPIntegrationService.call_tool(
+                    str(args.get("serverId", "")),
+                    str(args.get("toolName", "")),
+                    args.get("arguments", {}),
+                    str(args["approvalToken"]) if args.get("approvalToken") else None,
+                )
+                data = result
+                status = "error" if result.get("isError") else "success"
+                summary = (
+                    f"MCP tool {result['toolName']} returned an error."
+                    if result.get("isError")
+                    else f"Called enabled read-only MCP tool {result['toolName']} on server {result['serverId']}."
+                )
             else:
                 raise ValueError(f"Unknown agent tool: {tool_name}")
         except Exception as err:
@@ -695,10 +711,28 @@ class InvestigationAgent:
                 total_hits += len(s_data.get("hits") or [])
                 if s_data.get("mode") == "live_sie":
                     sie_mode_seen = "live_sie"
+            mcp_tools = MCPIntegrationService.relevant_read_only_tools(objective)
+            for server_id, tool_name, tool_args in mcp_tools:
+                InvestigationAgent.execute_tool(
+                    inv_id,
+                    repo_id,
+                    "invoke_mcp_tool",
+                    {
+                        "serverId": server_id,
+                        "toolName": tool_name,
+                        "arguments": tool_args,
+                    },
+                    step_ids[1],
+                )
+            mcp_summary = (
+                f" and invoked {len(mcp_tools)} relevant enabled read-only MCP tool(s)"
+                if mcp_tools
+                else ""
+            )
             mark_step(
                 1,
                 "completed",
-                f"Retrieved {total_hits} cross-layer semantic evidence hits via Superlinked SIE ({sie_mode_seen}).",
+                f"Retrieved {total_hits} cross-layer semantic evidence hits via Superlinked SIE ({sie_mode_seen}){mcp_summary}.",
             )
 
             mark_step(2, "in_progress")
