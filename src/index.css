@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *):not(.rastrea-home, .rastrea-home *));
 
 /*
  * Brand tokens derived from the RASTREA robot logo. The sage scale remains
@@ -34,12 +34,12 @@
     --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-    --canvas-bg: #F2EFE4;
-    --surface-1: #FCFAF3;
-    --surface-2: #ECE9DB;
-    --hairline: #D2CEBA;
-    --ink-primary: #2A2B22;
-    --ink-muted: #686853;
+    --canvas-bg: #F4F7F9;
+    --surface-1: #FFFFFF;
+    --surface-2: #EBF2F5;
+    --hairline: #D3E0E6;
+    --ink-primary: #0B1722;
+    --ink-muted: #5C7688;
     --accent-primary: #756946;
     --accent-secondary: #637E69;
     --brand-brass: #A68B45;
@@ -89,12 +89,45 @@
 }
 
 .rastrea-app {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   min-width: 0;
   max-width: 100%;
   overflow-x: clip;
   background-color: var(--canvas-bg);
   color: var(--ink-primary);
+}
+
+.rastrea-home {
+  position: relative;
+  isolation: isolate;
+}
+
+.rastrea-app::before,
+.rastrea-home::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("/assets/aistudio/rastrea-network-background.svg");
+  background-repeat: repeat;
+  background-position: 0 0;
+  background-size: 34rem 25rem;
+  opacity: 0.065;
+  animation: rastrea-network-drift 90s linear infinite;
+}
+
+.dark .rastrea-app::before {
+  filter: brightness(0) invert(1);
+  opacity: 0.04;
+}
+
+@keyframes rastrea-network-drift {
+  to {
+    background-position: 34rem 25rem;
+  }
 }
 
 .rastrea-main {
@@ -107,22 +140,8 @@
   );
 }
 
-.rastrea-main > * {
-  position: relative;
-  z-index: 1;
-}
-
-.rastrea-main::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: url("/assets/aistudio/rastrea-network-background.svg");
-  background-repeat: repeat;
-  background-position: center;
-  background-size: 34rem 25rem;
-  opacity: 0.14;
+:root:not(.dark) .rastrea-main {
+  background-image: none;
 }
 
 .dark .rastrea-main {
@@ -131,11 +150,6 @@
     color-mix(in srgb, var(--accent-primary) 5%, transparent),
     transparent 42rem
   );
-}
-
-.dark .rastrea-main::before {
-  filter: brightness(0) invert(1);
-  opacity: 0.1;
 }
 
 /* Hand-drawn wordmark: mustard -> olive -> sage, matching the logo lettering */
@@ -153,6 +167,22 @@
 .rastrea-mark-badge {
   background-color: var(--color-brand-paper);
   box-shadow: inset 0 0 0 1.5px rgba(43, 39, 29, 0.35);
+}
+
+.rastrea-hero-visual {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: min(100%, 25rem);
+  min-height: 17.5rem;
+  margin-inline: auto;
+}
+
+.rastrea-hero-logo {
+  width: min(21rem, calc(100% - 2.5rem));
+  max-height: 11rem;
+  object-fit: contain;
 }
 
 .decision-badge {
@@ -289,7 +319,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rastrea-settle {
+  .rastrea-settle,
+  .rastrea-app::before,
+  .rastrea-home::before {
     animation: none;
   }
 }
@@ -516,12 +548,4 @@
     border-radius: 11px;
   }
 
-  .rastrea-main::before {
-    background-size: 22rem 17rem;
-    opacity: 0.1;
-  }
-
-  .dark .rastrea-main::before {
-    opacity: 0.08;
-  }
 }

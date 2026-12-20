@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   Sun,
   Moon,
-  Home,
   LayoutDashboard,
   FolderGit2,
   SearchCode,
@@ -19,16 +18,7 @@ import {
   Keyboard,
 } from 'lucide-react';
 import { api } from './lib/api';
-import { OverviewView } from './components/OverviewView';
 import { HomeView } from './components/HomeView';
-import { RepositoriesView } from './components/RepositoriesView';
-import { InvestigationsView } from './components/InvestigationsView';
-import { AuthorizationGraphView } from './components/AuthorizationGraphView';
-import { FindingsView } from './components/FindingsView';
-import { RepairCenterView } from './components/RepairCenterView';
-import { VerificationView } from './components/VerificationView';
-import { AuditLogsView } from './components/AuditLogsView';
-import { SettingsView } from './components/SettingsView';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { GlobalHeaderSearch, type GlobalSearchSelection } from './components/GlobalHeaderSearch';
@@ -46,6 +36,34 @@ import type {
   SIEHealthStatus,
   VerificationRun,
 } from '../shared/types';
+
+const OverviewView = React.lazy(() =>
+  import('./components/OverviewView').then((module) => ({ default: module.OverviewView })),
+);
+const RepositoriesView = React.lazy(() =>
+  import('./components/RepositoriesView').then((module) => ({ default: module.RepositoriesView })),
+);
+const InvestigationsView = React.lazy(() =>
+  import('./components/InvestigationsView').then((module) => ({ default: module.InvestigationsView })),
+);
+const AuthorizationGraphView = React.lazy(() =>
+  import('./components/AuthorizationGraphView').then((module) => ({ default: module.AuthorizationGraphView })),
+);
+const FindingsView = React.lazy(() =>
+  import('./components/FindingsView').then((module) => ({ default: module.FindingsView })),
+);
+const RepairCenterView = React.lazy(() =>
+  import('./components/RepairCenterView').then((module) => ({ default: module.RepairCenterView })),
+);
+const VerificationView = React.lazy(() =>
+  import('./components/VerificationView').then((module) => ({ default: module.VerificationView })),
+);
+const AuditLogsView = React.lazy(() =>
+  import('./components/AuditLogsView').then((module) => ({ default: module.AuditLogsView })),
+);
+const SettingsView = React.lazy(() =>
+  import('./components/SettingsView').then((module) => ({ default: module.SettingsView })),
+);
 
 type NavKey =
   | 'home'
@@ -72,7 +90,6 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Workspace',
     items: [
-      { key: 'home', label: 'Overview', icon: Home },
       { key: 'overview', label: 'Dashboard', icon: LayoutDashboard },
       { key: 'repositories', label: 'Repositories', icon: FolderGit2 },
       { key: 'investigations', label: 'Investigations', icon: SearchCode },
@@ -113,7 +130,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<NavKey>(() =>
     window.location.pathname === '/dashboard' ? 'overview' : 'home',
   );
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>('light');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [stats, setStats] = useState<OverviewStats | null>(null);
@@ -140,16 +157,12 @@ export default function App() {
   const [actionError, setActionError] = useState<string | null>(null);
 
   const toggleTheme = useCallback(() => {
-    setTheme((prev) => {
-      const next = prev === 'dark' ? 'light' : 'dark';
-      if (next === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-      return next;
-    });
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  }, [theme]);
 
   const refreshAll = useCallback(async () => {
     try {
@@ -600,88 +613,94 @@ export default function App() {
               <div className="h-[320px] bg-white/80 dark:bg-[#0D1824] rounded-lg border border-[#D3E0E6] dark:border-[#1D3244]" />
             </div>
           ) : (
-            <div key={activeTab} className="rastrea-settle">
-              {activeTab === 'overview' && (
-                <OverviewView
-                  stats={stats}
-                  findingsTrend={findingsTrend}
-                  recentLogs={auditLogs}
-                  latestBenchmark={latestBenchmark}
-                  repositories={repositories}
-                  findings={findings}
-                  verifications={verifications}
-                  runningBenchmark={runningBenchmark}
-                  onRunBenchmark={handleRunBenchmark}
-                  onNavigate={(t) => setActiveTab(t as NavKey)}
-                  onStartQuickInvestigation={handleQuickInvestigation}
-                />
-              )}
-              {activeTab === 'repositories' && (
-                <RepositoriesView
-                  repositories={repositories}
-                  selectedRepoId={selectedRepoId}
-                  onSelectRepo={setSelectedRepoId}
-                  onRefreshRepos={refreshAll}
-                  onStartInvestigation={handleQuickInvestigation}
-                />
-              )}
-              {activeTab === 'investigations' && (
-                <InvestigationsView
-                  repositories={repositories}
-                  selectedRepoId={selectedRepoId}
-                  onSelectRepo={setSelectedRepoId}
-                  investigations={investigations}
-                  activeInvestigationId={activeInvestigationId}
-                  onSelectInvestigation={setActiveInvestigationId}
-                  onInvestigationCreated={refreshAll}
-                  onNavigate={(t) => setActiveTab(t as NavKey)}
-                />
-              )}
-              {activeTab === 'graph' && (
-                <AuthorizationGraphView
-                  repositories={repositories}
-                  selectedRepoId={selectedRepoId}
-                  onSelectRepo={setSelectedRepoId}
-                />
-              )}
-              {activeTab === 'findings' && (
-                <FindingsView
-                  findings={findings}
-                  repositories={repositories}
-                  selectedFindingId={selectedFindingId}
-                  onSelectFinding={setSelectedFindingId}
-                  onRefresh={refreshAll}
-                  onNavigate={(t) => setActiveTab(t as NavKey)}
-                />
-              )}
-              {activeTab === 'repairs' && (
-                <RepairCenterView
-                  repairs={repairs}
-                  repositories={repositories}
-                  onRefresh={refreshAll}
-                  onNavigate={(t) => setActiveTab(t as NavKey)}
-                />
-              )}
-              {activeTab === 'verification' && (
-                <VerificationView
-                  verifications={verifications}
-                  repositories={repositories}
-                  onRefresh={refreshAll}
-                />
-              )}
-              {activeTab === 'audit' && (
-                <AuditLogsView logs={auditLogs} onRefresh={refreshAll} />
-              )}
-              {activeTab === 'settings' && (
-                <SettingsView
-                  theme={theme}
-                  onToggleTheme={toggleTheme}
-                  sie={sie}
-                  backendRuntime={backendRuntime}
-                  onRefresh={refreshAll}
-                />
-              )}
-            </div>
+            <React.Suspense
+              fallback={
+                <div className="h-[320px] rounded-lg border border-[#D3E0E6] bg-white/80 dark:border-[#1D3244] dark:bg-[#0D1824]" />
+              }
+            >
+              <div key={activeTab} className="rastrea-settle">
+                {activeTab === 'overview' && (
+                  <OverviewView
+                    stats={stats}
+                    findingsTrend={findingsTrend}
+                    recentLogs={auditLogs}
+                    latestBenchmark={latestBenchmark}
+                    repositories={repositories}
+                    findings={findings}
+                    verifications={verifications}
+                    runningBenchmark={runningBenchmark}
+                    onRunBenchmark={handleRunBenchmark}
+                    onNavigate={(t) => setActiveTab(t as NavKey)}
+                    onStartQuickInvestigation={handleQuickInvestigation}
+                  />
+                )}
+                {activeTab === 'repositories' && (
+                  <RepositoriesView
+                    repositories={repositories}
+                    selectedRepoId={selectedRepoId}
+                    onSelectRepo={setSelectedRepoId}
+                    onRefreshRepos={refreshAll}
+                    onStartInvestigation={handleQuickInvestigation}
+                  />
+                )}
+                {activeTab === 'investigations' && (
+                  <InvestigationsView
+                    repositories={repositories}
+                    selectedRepoId={selectedRepoId}
+                    onSelectRepo={setSelectedRepoId}
+                    investigations={investigations}
+                    activeInvestigationId={activeInvestigationId}
+                    onSelectInvestigation={setActiveInvestigationId}
+                    onInvestigationCreated={refreshAll}
+                    onNavigate={(t) => setActiveTab(t as NavKey)}
+                  />
+                )}
+                {activeTab === 'graph' && (
+                  <AuthorizationGraphView
+                    repositories={repositories}
+                    selectedRepoId={selectedRepoId}
+                    onSelectRepo={setSelectedRepoId}
+                  />
+                )}
+                {activeTab === 'findings' && (
+                  <FindingsView
+                    findings={findings}
+                    repositories={repositories}
+                    selectedFindingId={selectedFindingId}
+                    onSelectFinding={setSelectedFindingId}
+                    onRefresh={refreshAll}
+                    onNavigate={(t) => setActiveTab(t as NavKey)}
+                  />
+                )}
+                {activeTab === 'repairs' && (
+                  <RepairCenterView
+                    repairs={repairs}
+                    repositories={repositories}
+                    onRefresh={refreshAll}
+                    onNavigate={(t) => setActiveTab(t as NavKey)}
+                  />
+                )}
+                {activeTab === 'verification' && (
+                  <VerificationView
+                    verifications={verifications}
+                    repositories={repositories}
+                    onRefresh={refreshAll}
+                  />
+                )}
+                {activeTab === 'audit' && (
+                  <AuditLogsView logs={auditLogs} onRefresh={refreshAll} />
+                )}
+                {activeTab === 'settings' && (
+                  <SettingsView
+                    theme={theme}
+                    onToggleTheme={toggleTheme}
+                    sie={sie}
+                    backendRuntime={backendRuntime}
+                    onRefresh={refreshAll}
+                  />
+                )}
+              </div>
+            </React.Suspense>
           )}
         </main>
 

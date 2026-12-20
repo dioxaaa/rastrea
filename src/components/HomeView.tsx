@@ -116,7 +116,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F7F9] text-[#0B1722] dark:bg-[#07121B] dark:text-[#EFF6F8]">
+    <div className="rastrea-home min-h-screen bg-[#F4F7F9] text-[#0B1722] dark:bg-[#07121B] dark:text-[#EFF6F8]">
       <header className="sticky top-0 z-30 border-b border-[#D3E0E6] bg-white/95 backdrop-blur dark:border-[#1D3244] dark:bg-[#0D1824]/95">
         <div className="mx-auto flex h-16 max-w-[1180px] items-center justify-between gap-3 px-4 sm:px-6">
           <button
@@ -132,29 +132,21 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
               draggable={false}
             />
           </button>
-          <nav className="flex items-center gap-2">
-            <a
-              href="#agent-setup"
-              className="hidden rounded-md px-3 py-2 text-xs font-medium text-[#486274] hover:bg-[#F3F6F6] dark:text-[#B4C8D6] dark:hover:bg-[#132333] sm:inline-flex"
-            >
-              MCP setup
-            </a>
-            <button
-              type="button"
-              onClick={() => onNavigate('overview')}
-              className="inline-flex items-center gap-2 rounded-md bg-teal-700 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-teal-800 sm:px-4 sm:text-sm"
-            >
-              Open dashboard
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </nav>
         </div>
       </header>
 
       <main className="mx-auto max-w-[1180px] space-y-6 px-4 py-6 sm:space-y-8 sm:px-6 sm:py-8">
       <section className="relative overflow-hidden rounded-xl border border-[#D3E0E6] dark:border-[#1D3244] bg-white dark:bg-[#0D1824]">
         <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-teal-500/[0.08] via-transparent to-amber-400/[0.06]" />
-        <div className="relative grid gap-6 px-5 py-7 sm:px-8 sm:py-9 lg:grid-cols-[minmax(0,1.3fr)_minmax(260px,0.7fr)] lg:items-end">
+        <div className="relative grid gap-6 px-5 py-7 sm:px-8 sm:py-9 lg:grid-cols-[minmax(260px,0.85fr)_minmax(0,1.15fr)] lg:items-center">
+          <div className="rastrea-hero-visual">
+            <img
+              src="/assets/aistudio/Rastrea_logo_321bd3b7.png"
+              alt="RASTREA — Autonomous Authorization Intelligence"
+              className="rastrea-hero-logo"
+              draggable={false}
+            />
+          </div>
           <div className="max-w-3xl">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-teal-700/15 dark:border-teal-300/20 bg-teal-700/[0.06] dark:bg-teal-300/[0.07] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.12em] text-teal-800 dark:text-teal-200">
               <Sparkles className="h-3.5 w-3.5" />
@@ -171,7 +163,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
               <button
                 type="button"
                 onClick={() => onNavigate('overview')}
-                className="inline-flex items-center gap-2 rounded-md bg-teal-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800"
+                className="inline-flex items-center gap-2 rounded-md bg-brand-rust px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#84522C]"
               >
                 Open dashboard
                 <ArrowRight className="h-4 w-4" />
@@ -185,26 +177,26 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
                 Add a repository
               </button>
             </div>
-          </div>
-          <div className="grid grid-cols-3 gap-2 sm:gap-3">
-            {[
-              { label: 'Layers checked', value: '5', icon: Layers },
-              { label: 'Analysis', value: 'AST + SQL', icon: SearchCheck },
-              { label: 'Fixes', value: 'Human-gated', icon: ShieldCheck },
-            ].map(({ label, value, icon: Icon }) => (
-              <div
-                key={label}
-                className="min-w-0 rounded-lg border border-[#D3E0E6]/80 dark:border-[#1D3244] bg-white/70 dark:bg-[#101E2B]/80 p-3"
-              >
-                <Icon className="mb-2 h-4 w-4 text-teal-700 dark:text-teal-300" />
-                <div className="truncate text-sm font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
-                  {value}
+            <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
+              {[
+                { label: 'Layers checked', value: '5', icon: Layers },
+                { label: 'Analysis', value: 'AST + SQL', icon: SearchCheck },
+                { label: 'Fixes', value: 'Human-gated', icon: ShieldCheck },
+              ].map(({ label, value, icon: Icon }) => (
+                <div
+                  key={label}
+                  className="min-w-0 rounded-lg border border-[#D3E0E6]/80 dark:border-[#1D3244] bg-white/70 dark:bg-[#101E2B]/80 p-3"
+                >
+                  <Icon className="mb-2 h-4 w-4 text-teal-700 dark:text-teal-300" />
+                  <div className="truncate text-sm font-semibold text-[#0B1722] dark:text-[#EFF6F8]">
+                    {value}
+                  </div>
+                  <div className="mt-0.5 text-[10px] leading-4 text-[#5C7688] dark:text-[#89A4B8] sm:text-[11px]">
+                    {label}
+                  </div>
                 </div>
-                <div className="mt-0.5 text-[10px] leading-4 text-[#5C7688] dark:text-[#89A4B8] sm:text-[11px]">
-                  {label}
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -310,7 +302,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
                   }}
                   className={`rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
                     selectedAgent === agent.id
-                      ? 'bg-teal-700 text-white dark:bg-teal-500 dark:text-[#07121B]'
+                      ? 'bg-brand-rust text-white'
                       : 'text-[#5C7688] hover:bg-[#F3F6F6] dark:text-[#89A4B8] dark:hover:bg-[#132333]'
                   }`}
                 >
